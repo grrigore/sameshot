@@ -50,3 +50,10 @@ def test_reading_while_another_job_saves_never_sees_half_a_file():
         assert store.load("u_1", project["id"])["id"] == project["id"]
     writer.join()
     assert [p.name for p in store.project_dir("u_1", project["id"]).glob("project*")] == ["project.json"]
+
+
+def test_projects_from_when_there_were_accounts_are_still_found():
+    assert store.owner() == "u_local"
+    project = store.create("u_a4fed4cdf3b2f784", "beach.png")
+    assert store.owner() == "u_a4fed4cdf3b2f784"
+    assert [p["id"] for p in store.list_all(store.owner())] == [project["id"]]

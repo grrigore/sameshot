@@ -45,7 +45,7 @@ def start(client, prompt="a golden retriever on a beach", count=4):
 
 
 def owner(client):
-    return client.get("/api/me").json()["user"]["id"]
+    return store.owner()
 
 
 def test_a_prompt_makes_a_draft_with_options(client, generated):

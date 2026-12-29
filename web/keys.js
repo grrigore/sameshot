@@ -1,9 +1,8 @@
-/* The visitor's own API keys, kept in their browser.
+/* The API keys typed in Settings, kept in this browser.
 
-   In a hosted deployment there is no shared key: whoever opens the site brings their
-   own credit. The key lives in this browser only, is attached to each request as a
-   header, and is used by the backend for that call alone - never written to disk
-   there, never logged, never sent anywhere else.
+   A key lives in this browser only, is attached to each request as a header, and is used
+   by the backend for that call alone - never written to disk there, never logged, never
+   sent anywhere but the provider.
 
    "Remember on this device" chooses localStorage (survives a restart) over
    sessionStorage (gone when the tab closes), which is the honest trade between

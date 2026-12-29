@@ -12,12 +12,12 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from sameshot import analyze as analyze_mod
-from sameshot import auth, config, db, framediff, generate, jobs, llm, openrouter, secrets, stills, store
+from sameshot import config, framediff, generate, jobs, llm, openrouter, secrets, stills, store
 from sameshot import edit as edit_mod
 from sameshot import export as export_mod
 from sameshot.frames import VIDEO_TYPES, Frame, extract_frames, image_size, make_poster, probe
@@ -50,29 +50,14 @@ class NoCacheStatic(StaticFiles):
 app = FastAPI(title="SameShot")
 
 
-@app.middleware("http")
-async def same_origin_writes(request: Request, call_next: Any) -> Response:
-    """Refuse changes asked for by another website.
-
-    A page anywhere can make this browser POST to localhost, where no login is asked and the
-    .env key pays. Browsers name the page in `Origin`, so it has to be this app's own.
-    """
-    origin = request.headers.get("origin")
-    if request.method not in SAFE_METHODS and origin is not None:
-        if urlsplit(origin).netloc != request.headers.get("host"):
-            return JSONResponse({"detail": "Cross-site request refused."}, status_code=403)
-    return await call_next(request)
-
-
 store.DATA_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", NoCacheStatic(directory=str(WEB_DIR)), name="static")
-db.engine()   # creates the tables on first run
 
 _VIDEO_MODEL_CACHE: List[Dict[str, Any]] = []
 _IMAGE_MODEL_CACHE: List[Dict[str, Any]] = []
 
 
-# ------------------------------------------------------------------- auth
+# ----------------------------------------------------- only this computer
 
 LOOPBACK = {"127.0.0.1", "::1", "localhost", "testclient"}
 PROXY_HEADERS = ("forwarded", "x-forwarded-for", "x-real-ip")
@@ -100,88 +85,28 @@ def is_local_caller(request: Optional[Request]) -> bool:
     return request.client.host.lower() in LOOPBACK
 
 
-def _adopt_if_first(user_id: str) -> None:
-    """Anything created before there were accounts belongs to whoever arrives first."""
-    users_dir = store.DATA_DIR / "users"
-    if not users_dir.is_dir() or not any(users_dir.iterdir()):
-        store.adopt_orphans(user_id)
+@app.middleware("http")
+async def only_this_computer(request: Request, call_next: Any) -> Response:
+    """The one gate. There is no login, so nothing answers a caller who is not at this machine.
 
-
-def session_user(request: Request) -> Optional[Dict[str, Any]]:
-    """The caller's account: their session, or the install's owner when they sit at it."""
-    user = auth.user_from_cookie(request.cookies.get(auth.COOKIE))
-    if user:
-        return user
-    if auth.local_login_enabled() and is_local_caller(request):
-        user = auth.local_user()
-        if user:
-            _adopt_if_first(user["id"])
-        return user
-    return None
-
-
-def current_user(request: Request) -> Dict[str, Any]:
-    user = session_user(request)
-    if not user:
-        raise HTTPException(401, "Log in first")
-    return user
-
-
-def local_only(request: Request) -> None:
-    """For endpoints that touch this machine itself (its keychain), not a visitor's data."""
+    A page on another website is not at this machine either, though its requests leave from
+    here: it can make this browser POST to localhost, where the .env key pays. Browsers name
+    the page in `Origin`, so a change is only taken from this app's own.
+    """
     if not is_local_caller(request):
-        raise HTTPException(403, "Only available on the machine running SameShot.")
-
-
-class LoginBody(BaseModel):
-    email: str
-
-
-@app.post("/auth/request")
-def auth_request(body: LoginBody) -> Dict[str, Any]:
-    try:
-        result = auth.request_link(body.email)
-    except auth.AuthError as exc:
-        raise HTTPException(400, str(exc))
-    # "none" (not on the list) reads the same as "email" on purpose.
-    return {"ok": True, "delivered": "console" if result["delivered"] == "console" else "email"}
-
-
-@app.get("/auth/verify")
-def auth_verify(token: str = "") -> Response:
-    try:
-        session = auth.redeem(token)
-    except auth.AuthError as exc:
-        return RedirectResponse("/?login_error=" + str(exc).replace(" ", "+"), status_code=303)
-    _adopt_if_first(session["user_id"])
-    response = RedirectResponse("/", status_code=303)
-    response.set_cookie(
-        auth.COOKIE, auth.cookie_value(session["session_id"]),
-        max_age=int(auth.SESSION_TTL.total_seconds()), httponly=True, samesite="lax",
-        secure=auth.app_url().startswith("https://"),
-    )
-    return response
-
-
-@app.post("/auth/logout")
-def auth_logout(request: Request) -> Response:
-    auth.revoke(request.cookies.get(auth.COOKIE))
-    response = JSONResponse({"ok": True})
-    response.delete_cookie(auth.COOKIE)
-    return response
-
-
-@app.get("/api/me")
-def me(request: Request) -> Dict[str, Any]:
-    user = session_user(request)
-    return {"user": user, "signup": "allowlist" if auth.allowed_emails() is not None else "open"}
+        return JSONResponse({"detail": "SameShot only answers on the computer it runs on."}, status_code=403)
+    origin = request.headers.get("origin")
+    if request.method not in SAFE_METHODS and origin is not None:
+        if urlsplit(origin).netloc != request.headers.get("host"):
+            return JSONResponse({"detail": "Cross-site request refused."}, status_code=403)
+    return await call_next(request)
 
 
 @app.get("/media/{project_id}/{path:path}")
-def media(project_id: str, path: str, user: Dict[str, Any] = Depends(current_user)) -> FileResponse:
-    """Clips, frames and renders - only ever the caller's own."""
+def media(project_id: str, path: str, owner: str = Depends(store.owner)) -> FileResponse:
+    """Clips, frames and renders of one project, and nothing outside its folder."""
     try:
-        folder = store.project_dir(user["id"], project_id)
+        folder = store.project_dir(owner, project_id)
     except ValueError:
         raise HTTPException(404, "Not found")
     target = (folder / path).resolve()
@@ -190,20 +115,9 @@ def media(project_id: str, path: str, user: Dict[str, Any] = Depends(current_use
     return FileResponse(str(target))
 
 
-def server_key_allowed(request: Optional[Request]) -> bool:
-    """Whether this caller may fall back to the machine's own key.
-
-    Only for whoever is sitting at the machine. A hosted deployment serves strangers,
-    and the operator's .env is not theirs to spend - they bring their own key or they
-    get told to. `SAMESHOT_SERVER_KEY` overrides: `never` locks it off even locally,
-    `always` shares it with everyone (only sane behind your own auth).
-    """
-    policy = config.get("SAMESHOT_SERVER_KEY", "local").lower()
-    if policy == "never":
-        return False
-    if policy == "always":
-        return True
-    return is_local_caller(request)
+def machine_key_allowed() -> bool:
+    """`SAMESHOT_SERVER_KEY=never` ignores the key in .env and the keychain: only Settings counts."""
+    return config.get("SAMESHOT_SERVER_KEY").lower() != "never"
 
 
 HEADERS = {"openrouter": "x-openrouter-key", "google": "x-google-key"}
@@ -211,11 +125,11 @@ ENV_NAMES = {"openrouter": "OPENROUTER_API_KEY", "google": "GOOGLE_API_KEY"}
 
 
 def request_keys(request: Optional[Request] = None) -> Dict[str, str]:
-    """Every key this caller can spend: their own first, the machine's only if allowed."""
+    """Every key to spend: the one typed in Settings first, then this machine's."""
     keys: Dict[str, str] = {}
     for provider, header in HEADERS.items():
         value = (request.headers.get(header) or "").strip() if request else ""
-        if not value and server_key_allowed(request):
+        if not value and machine_key_allowed():
             value = secrets.resolve(ENV_NAMES[provider])
         if value:
             keys[provider] = value
@@ -295,7 +209,6 @@ def get_config(request: Request) -> Dict[str, Any]:
     images.sort(key=lambda m: (m["id"] != DEFAULTS["image_model"], m["id"]))
     return {
         "defaults": DEFAULTS,
-        # Only advertise the machine's keys to a caller that is actually allowed to use them.
         "server_key": bool(request_keys(request)),
         "server_keys": sorted(request_keys(request).keys()),
         "video_models": slim,
@@ -308,7 +221,7 @@ class KeyBody(BaseModel):
     value: str
 
 
-@app.get("/api/settings/keys", dependencies=[Depends(local_only)])
+@app.get("/api/settings/keys")
 def list_keys() -> Dict[str, Any]:
     """Which providers are configured and where the key came from. Never the key itself."""
     return {
@@ -318,7 +231,7 @@ def list_keys() -> Dict[str, Any]:
     }
 
 
-@app.put("/api/settings/keys/{name}", dependencies=[Depends(local_only)])
+@app.put("/api/settings/keys/{name}")
 def put_key(name: str, body: KeyBody) -> Dict[str, Any]:
     if name not in {provider["name"] for provider in secrets.PROVIDERS}:
         raise HTTPException(404, "Unknown provider")
@@ -329,7 +242,7 @@ def put_key(name: str, body: KeyBody) -> Dict[str, Any]:
     return {"ok": True, "stored_in": where, "providers": secrets.status()}
 
 
-@app.delete("/api/settings/keys/{name}", dependencies=[Depends(local_only)])
+@app.delete("/api/settings/keys/{name}")
 def delete_key(name: str) -> Dict[str, Any]:
     if name not in {provider["name"] for provider in secrets.PROVIDERS}:
         raise HTTPException(404, "Unknown provider")
@@ -338,21 +251,21 @@ def delete_key(name: str) -> Dict[str, Any]:
 
 
 @app.get("/api/projects")
-def list_projects(user: Dict[str, Any] = Depends(current_user)) -> List[Dict[str, Any]]:
-    return store.list_all(user["id"])
+def list_projects(owner: str = Depends(store.owner)) -> List[Dict[str, Any]]:
+    return store.list_all(owner)
 
 
 @app.get("/api/projects/{project_id}")
-def get_project(project_id: str, user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
-    project = store.load(user["id"], project_id)
+def get_project(project_id: str, owner: str = Depends(store.owner)) -> Dict[str, Any]:
+    project = store.load(owner, project_id)
     if not project:
         raise HTTPException(404, "No such project")
     return project
 
 
 @app.delete("/api/projects/{project_id}")
-def delete_project(project_id: str, user: Dict[str, Any] = Depends(current_user)) -> Dict[str, bool]:
-    store.delete(user["id"], project_id)
+def delete_project(project_id: str, owner: str = Depends(store.owner)) -> Dict[str, bool]:
+    store.delete(owner, project_id)
     return {"ok": True}
 
 
@@ -365,7 +278,7 @@ def _is_photo(file: UploadFile) -> bool:
 
 
 @app.post("/api/projects")
-async def upload_project(file: UploadFile = File(...), user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
+async def upload_project(file: UploadFile = File(...), owner: str = Depends(store.owner)) -> Dict[str, Any]:
     if not file.filename:
         raise HTTPException(400, "No file")
     photo = _is_photo(file)
@@ -374,7 +287,6 @@ async def upload_project(file: UploadFile = File(...), user: Dict[str, Any] = De
         raise HTTPException(400, "Photos must be JPEG, PNG or WebP.")
     if not photo and suffix and suffix not in VIDEO_TYPES:
         raise HTTPException(400, "That is not a clip format SameShot opens. Use MP4, MOV or WebM.")
-    owner = user["id"]
     project = store.create(owner, file.filename)
     folder = store.project_dir(owner, project["id"])
     source = folder / ("source" + (suffix or ".mp4"))
@@ -473,8 +385,7 @@ class AnalyzeBody(BaseModel):
 
 @app.post("/api/projects/{project_id}/analyze")
 def start_analysis(project_id: str, request: Request, body: AnalyzeBody,
-                   user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
-    owner = user["id"]
+                   owner: str = Depends(store.owner)) -> Dict[str, Any]:
     project = store.load(owner, project_id)
     if not project:
         raise HTTPException(404, "No such project")
@@ -525,8 +436,7 @@ class EditBody(BaseModel):
 
 @app.post("/api/projects/{project_id}/edit")
 def start_edit(project_id: str, request: Request, body: EditBody,
-               user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
-    owner = user["id"]
+               owner: str = Depends(store.owner)) -> Dict[str, Any]:
     project = store.load(owner, project_id)
     if not project:
         raise HTTPException(404, "No such project")
@@ -567,9 +477,9 @@ class VariantPatch(BaseModel):
 
 @app.patch("/api/projects/{project_id}/variants/{variant_id}")
 def patch_variant(project_id: str, variant_id: str, body: VariantPatch,
-                  user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
+                  owner: str = Depends(store.owner)) -> Dict[str, Any]:
     """Hand-edit a prompt before rendering it - the model's draft is a starting point."""
-    with store.edit(user["id"], project_id) as current:
+    with store.edit(owner, project_id) as current:
         variant = store.find_variant(current, variant_id)
         if not variant:
             raise HTTPException(404, "No such prompt variant")
@@ -602,8 +512,7 @@ class RenderBody(BaseModel):
 
 @app.post("/api/projects/{project_id}/render")
 def start_render(project_id: str, request: Request, body: RenderBody,
-                 user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
-    owner = user["id"]
+                 owner: str = Depends(store.owner)) -> Dict[str, Any]:
     project = store.load(owner, project_id)
     if not project:
         raise HTTPException(404, "No such project")
@@ -662,13 +571,12 @@ class BatchBody(BaseModel):
 
 @app.post("/api/projects/{project_id}/batch")
 def start_batch(project_id: str, request: Request, body: BatchBody,
-                user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
+                owner: str = Depends(store.owner)) -> Dict[str, Any]:
     """One photo, several changes: a prompt and an edited photo for each, side by side.
 
     Photos only. An edit costs cents and takes seconds, so trying ten ideas is cheap; the one
     that works is then animated. The same on clips would be ten video renders.
     """
-    owner = user["id"]
     project = store.load(owner, project_id)
     if not project:
         raise HTTPException(404, "No such project")
@@ -801,13 +709,13 @@ def _auto_diff(owner: str, project_id: str, entry: Dict[str, Any], log: Any) -> 
 
 @app.get("/api/projects/{project_id}/framediff/{render_id}")
 def frame_diff(project_id: str, render_id: str, count: int = 8,
-               user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
+               owner: str = Depends(store.owner)) -> Dict[str, Any]:
     """Cached frame-by-frame comparison, or 404 if it has not been built yet."""
-    project = store.load(user["id"], project_id)
+    project = store.load(owner, project_id)
     entry = _render_entry(project, render_id) if project else None
     if not entry:
         raise HTTPException(404, "No such render")
-    cache = _diff_cache(user["id"], project_id, render_id, diff_count(entry, count))
+    cache = _diff_cache(owner, project_id, render_id, diff_count(entry, count))
     if not cache.is_file():
         raise HTTPException(404, "Not computed yet")
     return json.loads(cache.read_text(encoding="utf-8"))
@@ -820,9 +728,8 @@ class DiffBody(BaseModel):
 
 @app.post("/api/projects/{project_id}/framediff")
 def start_frame_diff(project_id: str, body: DiffBody,
-                     user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
+                     owner: str = Depends(store.owner)) -> Dict[str, Any]:
     """Compare the source and a render frame by frame. Local ffmpeg only, nothing billable."""
-    owner = user["id"]
     project = store.load(owner, project_id)
     if not project:
         raise HTTPException(404, "No such project")
@@ -914,7 +821,7 @@ def _generate_candidates(owner: str, project_id: str, prompt: str, count: int, i
 
 @app.post("/api/projects/from-prompt")
 def start_from_prompt(request: Request, body: FromPromptBody,
-                      user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
+                      owner: str = Depends(store.owner)) -> Dict[str, Any]:
     """No photo yet: describe the shot, get a few options, pick one as the original.
 
     The project starts as a draft holding the options; it becomes an ordinary photo project
@@ -923,7 +830,6 @@ def start_from_prompt(request: Request, body: FromPromptBody,
     prompt = _clean_prompt(body.prompt)
     count = max(1, min(MAX_PROMPT_OPTIONS, body.count))
     keys = need_keys(request)
-    owner = user["id"]
     project = store.create(owner, prompt[:40] + ".png")
     project.update({"kind": "image", "draft": True, "prompt": prompt, "candidates": []})
     store.save(project)
@@ -934,9 +840,8 @@ def start_from_prompt(request: Request, body: FromPromptBody,
 
 @app.post("/api/projects/{project_id}/regenerate")
 def regenerate_options(project_id: str, request: Request, body: FromPromptBody,
-                       user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
+                       owner: str = Depends(store.owner)) -> Dict[str, Any]:
     """More options for a draft, from the same or an edited description."""
-    owner = user["id"]
     project = store.load(owner, project_id)
     if not project:
         raise HTTPException(404, "No such project")
@@ -956,9 +861,8 @@ class PickBody(BaseModel):
 
 
 @app.post("/api/projects/{project_id}/pick")
-def pick_original(project_id: str, body: PickBody, user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
+def pick_original(project_id: str, body: PickBody, owner: str = Depends(store.owner)) -> Dict[str, Any]:
     """The chosen option becomes the original. After this the project is a photo like any other."""
-    owner = user["id"]
     folder = store.project_dir(owner, project_id)
     with store.edit(owner, project_id) as current:
         if not current.get("draft"):
@@ -986,21 +890,21 @@ def _require_original(project: Dict[str, Any]) -> None:
 
 
 @app.get("/api/examples")
-def list_examples(user: Dict[str, Any] = Depends(current_user)) -> List[Dict[str, Any]]:
+def list_examples(owner: str = Depends(store.owner)) -> List[Dict[str, Any]]:
     """Gallery folders shipped in the repo that can be opened as a project."""
     return export_mod.examples()
 
 
 @app.post("/api/examples/{name}")
-def open_example(name: str, user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
+def open_example(name: str, owner: str = Depends(store.owner)) -> Dict[str, Any]:
     """The gallery as a project: something to look at before there is a key or a photo."""
-    return export_mod.import_example(user["id"], name)
+    return export_mod.import_example(owner, name)
 
 
 @app.get("/api/jobs/{job_id}")
-def get_job(job_id: str, user: Dict[str, Any] = Depends(current_user)) -> Dict[str, Any]:
+def get_job(job_id: str, owner: str = Depends(store.owner)) -> Dict[str, Any]:
     job = jobs.get(job_id)
-    if not job or job.get("owner") not in (None, user["id"]):
+    if not job or job.get("owner") not in (None, owner):
         raise HTTPException(404, "No such job")
     return job
 

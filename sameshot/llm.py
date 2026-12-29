@@ -1,7 +1,7 @@
 """Which backend answers a text or vision call.
 
 The app has two of them now: OpenRouter (everything, including video) and Google direct
-(reading and prompt writing only). A visitor may hold either key, or both. Rendering
+(reading and prompt writing only). There may be either key, or both. Rendering
 asks for OpenRouter explicitly elsewhere; this only routes the language work.
 """
 from typing import Any, Dict, List, Optional

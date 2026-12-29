@@ -1,7 +1,7 @@
 """The project was VidPrompt before its launch. An install configured then keeps working."""
 import json
 
-from sameshot import config, db, secrets
+from sameshot import config, secrets
 
 
 def test_new_setting_wins_and_old_spelling_is_a_fallback(monkeypatch):
@@ -13,15 +13,6 @@ def test_new_setting_wins_and_old_spelling_is_a_fallback(monkeypatch):
     monkeypatch.delenv("VIDPROMPT_IMAGE_MODEL")
     monkeypatch.delenv("SAMESHOT_IMAGE_MODEL")
     assert config.get("SAMESHOT_IMAGE_MODEL", "default") == "default"
-
-
-def test_an_existing_vidprompt_database_is_kept(tmp_path, monkeypatch):
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    assert db._sqlite_file().name == "sameshot.db"
-    (tmp_path / "vidprompt.db").write_bytes(b"")
-    assert db._sqlite_file().name == "vidprompt.db"
-    (tmp_path / "sameshot.db").write_bytes(b"")
-    assert db._sqlite_file().name == "sameshot.db"
 
 
 def test_keys_saved_under_the_old_name_are_still_found(tmp_path, monkeypatch):

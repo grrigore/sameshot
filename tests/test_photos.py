@@ -110,7 +110,7 @@ def read_photo(client, photos):
 
 
 def owner(client):
-    return client.get("/api/me").json()["user"]["id"]
+    return store.owner()
 
 
 def test_photo_upload(client, photos):

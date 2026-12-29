@@ -36,71 +36,17 @@ const el = (tag, props = {}, children = []) => {
 };
 
 async function api(path, options = {}) {
-  // The visitor's keys ride along on every call; the server keeps none of them.
+  // The keys from Settings ride along on every call; the server keeps none of them.
   const response = await fetch(path, {
     ...options,
     headers: { ...(options.headers || {}), ...Keys.headers() },
   });
-  if (response.status === 401) {
-    showLogin();
-    throw new Error('Log in first');
-  }
   if (!response.ok) {
     let detail = response.statusText;
     try { detail = (await response.json()).detail || detail; } catch (e) { /* keep status text */ }
     throw new Error(detail);
   }
   return response.json();
-}
-
-/* ----------------------------------------------------------------- login */
-
-function showLogin() {
-  $('login').classList.remove('hidden');
-  document.querySelector('.app').classList.add('hidden');
-  const error = new URLSearchParams(location.search).get('login_error');
-  if (error) {
-    const msg = $('login-msg');
-    msg.textContent = error.replace(/\+/g, ' ');
-    msg.classList.remove('hidden');
-    history.replaceState(null, '', '/');
-  }
-}
-
-function showApp(user) {
-  $('login').classList.add('hidden');
-  document.querySelector('.app').classList.remove('hidden');
-  // On your own machine there is nothing to log out of: the next request lets you back in.
-  $('who').textContent = user.local ? 'On this computer' : user.email;
-  $('btn-logout').classList.toggle('hidden', !!user.local);
-}
-
-async function requestLogin(event) {
-  event.preventDefault();
-  const email = $('login-email').value.trim();
-  const button = $('login-send');
-  const msg = $('login-msg');
-  setBusy(button, 'sending…');
-  try {
-    const result = await api('/auth/request', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
-    });
-    msg.textContent = result.delivered === 'console'
-      ? 'No email provider is configured, so the link was printed in the server log. Open it from there.'
-      : 'Check your inbox — the link works once, for 15 minutes.';
-    msg.classList.remove('hidden');
-  } catch (error) {
-    msg.textContent = error.message;
-    msg.classList.remove('hidden');
-  }
-  setBusy(button, null);
-}
-
-async function logout() {
-  await fetch('/auth/logout', { method: 'POST' });
-  location.reload();
 }
 
 function toast(message, sub = '', kind = 'ok') {
@@ -140,11 +86,6 @@ const clock = (seconds) => {
 
 async function boot() {
   document.querySelectorAll('.ui-select').forEach(UI.select);
-  $('login-form').onsubmit = requestLogin;
-  $('btn-logout').onclick = logout;
-  const me = await fetch('/api/me').then((r) => r.json()).catch(() => ({ user: null }));
-  if (!me.user) return showLogin();
-  showApp(me.user);
   state.config = await api('/api/config');
   paintKeyStatus();
   fillModelPicker();
@@ -185,7 +126,7 @@ async function applyDeepLink() {
 }
 
 function fillModelPicker() {
-  // A visitor holding only a Google key can only render Google's own models; showing
+  // Someone holding only a Google key can only render Google's own models; showing
   // the rest would just be a list of ways to fail.
   const googleOnly = !!Keys.get('GOOGLE_API_KEY') && !Keys.get('OPENROUTER_API_KEY')
     && !(state.config.server_keys || []).includes('openrouter');

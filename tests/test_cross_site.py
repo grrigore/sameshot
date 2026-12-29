@@ -6,7 +6,7 @@ EVIL = "https://evil.example"
 
 def test_a_domain_pointed_at_this_machine_is_not_local(client):
     """DNS rebinding: the request arrives from loopback, under the attacker's name."""
-    assert client.get("/api/projects", headers={"host": "evil.example:8000"}).status_code == 401
+    assert client.get("/api/projects", headers={"host": "evil.example:8000"}).status_code == 403
     assert client.get("/api/settings/keys", headers={"host": "evil.example:8000"}).status_code == 403
 
 
@@ -25,5 +25,5 @@ def test_another_site_cannot_change_anything(client, origin):
 
 
 def test_the_app_itself_can_post(client):
-    response = client.post("/auth/logout", headers={"origin": "http://testserver"})
+    response = client.post("/api/examples/dog-on-the-beach", headers={"origin": "http://testserver"})
     assert response.status_code == 200

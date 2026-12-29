@@ -1,10 +1,9 @@
-"""What a stranger may send: a clip is a clip, an id is an id, an email is short."""
+"""What a stranger may send: a clip is a clip, an id is an id."""
 import subprocess
-import time
 
 import pytest
 
-from sameshot import auth, store
+from sameshot import store
 from sameshot.frames import ffmpeg_bin, image_size, probe
 
 PLAYLIST = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXTINF:2.0,\n{0}\n#EXT-X-ENDLIST\n"
@@ -43,7 +42,13 @@ def test_ffmpeg_itself_refuses_a_playlist(tmp_path, reader, name):
     (".ts", ("-c:v", "mpeg2video", "-f", "mpegts")), (".mpg", ("-c:v", "mpeg2video", "-r", "25")),
 ])
 def test_real_clips_still_open(client, tmp_path, suffix, options):
-    response = upload(client, "clip" + suffix, make_clip(tmp_path / ("clip" + suffix), *options).read_bytes())
+    clip = make_clip(tmp_path / ("clip" + suffix), *options)
+    # Some static Linux builds of ffmpeg (the one imageio-ffmpeg installs on Python 3.9) cannot
+    # read a .ts at all. Asked without our own limits, so a fault in those limits still fails.
+    plain = subprocess.run([ffmpeg_bin(), "-hide_banner", "-i", str(clip)], capture_output=True, text=True)
+    if "Duration:" not in plain.stderr:
+        pytest.skip("this ffmpeg cannot read {0} files (exit {1})".format(suffix, plain.returncode))
+    response = upload(client, "clip" + suffix, clip.read_bytes())
     assert response.status_code == 200, response.text
     assert response.json()["width"] == 160 and response.json()["frames"]
 
@@ -58,24 +63,3 @@ def test_an_impossible_id_is_not_found(client, bad):
     assert client.get("/api/projects/" + bad).status_code == 404
     assert client.delete("/api/projects/" + bad).status_code == 404
     assert client.get("/media/" + bad + "/project.json").status_code == 404
-
-
-def test_a_huge_bad_email_is_refused_at_once(client):
-    started = time.time()
-    response = client.post("/auth/request", json={"email": "!@" + "!." * 40000 + "@"})
-    assert response.status_code == 400 and time.time() - started < 2
-    started = time.time()
-    assert not auth.EMAIL_RE.match("!@" + "!." * 40000 + "@") and time.time() - started < 2
-
-
-@pytest.mark.parametrize("email, fine", [
-    ("ana@example.com", True), ("a.b+c@mail.example.co.uk", True), ("ana@example", False),
-    ("ana@example..com", False), ("a@b@example.com", False), ("a" * 250 + "@example.com", False),
-])
-def test_ordinary_emails_still_work(links, email, fine):
-    if fine:
-        auth.request_link(email)
-        assert len(links) == 1
-    else:
-        with pytest.raises(auth.AuthError):
-            auth.request_link(email)

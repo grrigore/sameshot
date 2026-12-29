@@ -169,9 +169,9 @@ def _render_video(
     render_id = store.new_id("r")
     mode = options.get("mode", "text")
     model = options["model"]
-    # One rule everywhere: OpenRouter when the visitor has it, because it also serves
-    # every non-Google model and reports what the render cost. Google direct is for the
-    # visitor who only holds a Gemini key.
+    # One rule everywhere: OpenRouter when there is a key for it, because it also serves
+    # every non-Google model and reports what the render cost. Google direct is for
+    # someone who only holds a Gemini key.
     backend = ("google" if keys.get("google") and google.supports_video(model)
                and not keys.get("openrouter") else "openrouter")
     if not keys.get("openrouter") and backend != "google":

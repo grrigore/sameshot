@@ -1,8 +1,7 @@
-"""On-disk project store. One folder per user, one folder per clip inside it.
+"""On-disk project store: one folder per project, under data/users/<owner>/<project_id>/.
 
-Ownership is a path, not a column: data/users/<user_id>/<project_id>/. Every function that
-touches a project takes the owner first, so there is no way to reach a clip without saying
-whose it is - the isolation a hosted deployment needs, enforced by the file layout itself.
+There is one owner (see `owner`). The folder level dates from when there were accounts, and
+stays so that projects made then still open.
 """
 import hashlib
 import json
@@ -16,13 +15,16 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
-from .db import DATA_DIR  # one data folder for files and the database
+from . import config
 
 ROOT = Path(__file__).resolve().parent.parent
 # Ids are made here (a slug and hex), so anything else is somebody probing for a path.
 _ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}")
 _LOCK = threading.Lock()
 _EDIT_LOCKS: Dict[str, threading.Lock] = {}
+# Everything a run writes - uploads, frames, renders - lives here.
+DATA_DIR = Path(config.get("SAMESHOT_DATA_DIR") or ROOT / "data")
+OWNER = "u_local"
 
 
 def _slug(text: str, limit: int = 40) -> str:
@@ -46,6 +48,21 @@ def user_dir(owner: str) -> Path:
     if not _ID_RE.fullmatch(owner):
         raise BadId("Bad owner id")
     return DATA_DIR / "users" / owner
+
+
+def owner() -> str:
+    """The folder under data/users that holds this install's projects.
+
+    There is one person and no login. An install from when there were accounts keeps its
+    projects under the id it had then, so a single existing folder is used as it is.
+    """
+    root = DATA_DIR / "users"
+    found = [f.name for f in root.iterdir() if f.is_dir() and _ID_RE.fullmatch(f.name)] if root.is_dir() else []
+    if len(found) == 1:
+        return found[0]
+    if not found:
+        adopt_orphans(OWNER)
+    return OWNER
 
 
 def project_dir(owner: str, project_id: str) -> Path:
@@ -177,7 +194,7 @@ def delete(owner: str, project_id: str) -> None:
 
 
 def media_url(project_id: str, *parts: str) -> str:
-    """Owner is never in the URL: the server resolves it from the session."""
+    """The owner folder is never in the URL."""
     return "/media/{0}/{1}".format(project_id, "/".join(parts))
 
 
@@ -219,12 +236,12 @@ def upsert_variant(project: Dict[str, Any], variant: Dict[str, Any]) -> Dict[str
 
 
 def adopt_orphans(owner: str) -> List[str]:
-    """Move projects created before there were users under `owner`. Returns their ids."""
+    """Move projects from the first layout (data/<id>) under `owner`. Returns their ids."""
     moved = []
     if not DATA_DIR.is_dir():
         return moved
     for folder in DATA_DIR.iterdir():
-        if folder.name in {"users", "sameshot.db", "vidprompt.db", ".secret"} or not folder.is_dir():
+        if folder.name == "users" or not folder.is_dir():
             continue
         if not (folder / "project.json").is_file():
             continue

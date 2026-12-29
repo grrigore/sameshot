@@ -19,6 +19,6 @@ body:
     id: setup
     attributes:
       label: Setup
-      description: OS, Python version, ./run.sh or Docker, OpenRouter or Google key.
+      description: OS, Python version, OpenRouter or Google key.
     validations:
       required: true
