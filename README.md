@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/hero.gif" alt="One photo of a golden retriever on a beach, then five real edits of it: the dog made black, in the snow, at night, in golden hour light, on a grassy meadow" width="960">
+  <img src="docs/hero.webp" alt="One photo of a golden retriever on a beach, then five real edits of it: the dog made black, in the snow, at night, in golden hour light, on a grassy meadow" width="960">
 </p>
 
 <p align="center"><b>One photo. Five sentences. Same dog, same pose, same camera.</b><br>
@@ -33,24 +33,24 @@ description in exactly one place, and then **measures** what the model really ch
 ## See it work
 
 <p align="center">
-  <img src="docs/tour.gif" alt="A tour of the app: type one change, get the result with its score, see the red and green diff, drag the before and after slider, compare every edit in a grid, present it full screen" width="960">
+  <img src="docs/tour.webp" alt="A tour of the app: type one change, get the result with its score, see the red and green diff, drag the before and after slider, compare every edit in a grid, present it full screen" width="960">
 </p>
 
 ## What you can do
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/screens/diff.jpg" alt="Diff view: the dog marked red on the original and green on the result"><br>
+    <td width="50%" valign="top"><img src="docs/screens/diff.webp" alt="Diff view: the dog marked red on the original and green on the result"><br>
       <b>See exactly what changed.</b> Red is what was there, green is what is there now. If the model
       had quietly repainted the background, you would see it.</td>
-    <td width="50%" valign="top"><img src="docs/screens/wipe.jpg" alt="Slider dragged across the photo: beach on one side, snow on the other"><br>
+    <td width="50%" valign="top"><img src="docs/screens/wipe.webp" alt="Slider dragged across the photo: beach on one side, snow on the other"><br>
       <b>Drag to compare.</b> A slider across the two, original on one side, result on the other.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/screens/grid.jpg" alt="Grid of the original and every edit, each with the share of the frame it kept"><br>
+    <td valign="top"><img src="docs/screens/grid.webp" alt="Grid of the original and every edit, each with the share of the frame it kept"><br>
       <b>Try many ideas at once.</b> Batch runs up to 12 changes on one photo. Each lands with its
       score and its price; pick one and animate it.</td>
-    <td valign="top"><img src="docs/screens/present.jpg" alt="Full screen presentation of one result with its score ring"><br>
+    <td valign="top"><img src="docs/screens/present.webp" alt="Full screen presentation of one result with its score ring"><br>
       <b>Show it to someone.</b> Full screen, a curtain reveals each result, the score fills a ring.
       One click copies a before/after card.</td>
   </tr>
@@ -90,7 +90,7 @@ For *"make the dog black"* the dog and its shadow changed; the beach, sea and sk
 
 ## One photo, every idea
 
-<img src="docs/screens/proof.jpg" alt="Proof view: every edit with a kept/changed bar, and the selected one against the original with kept, changed, cost and time">
+<img src="docs/screens/proof.webp" alt="Proof view: every edit with a kept/changed bar, and the selected one against the original with kept, changed, cost and time">
 
 **Batch** runs up to 12 changes at once. Each lands with its score and its price. When a small
 change comes back with a large part of the frame different, it is marked **frame moved**: the
@@ -99,7 +99,7 @@ model re-composed the shot instead of editing it.
 ## It moves, too
 
 <p align="center">
-  <img src="examples/dog-on-the-beach-clip/02-add-a-second-dog-next-to-the-existing-on/compare.gif" alt="original clip and render with a second dog, playing side by side" width="820"><br>
+  <img src="docs/clip.webp" alt="original clip and render with a second dog, playing side by side" width="820"><br>
   <sub><i>"add a second dog next to the existing one"</i> on Veo 3.1: same beach, same light, same camera. $1.60.</sub>
 </p>
 
@@ -249,16 +249,6 @@ compressed in proportion rather than cut off.
 </details>
 
 <details>
-<summary><b>Running it for other people</b></summary>
-
-Set `SAMESHOT_AUTH=login` and the first screen asks for an email and sends a one-time login
-link. Everyone gets their own space under `data/users/<id>/`; nobody sees anyone else's work.
-`SAMESHOT_ALLOWED_EMAILS` restricts who may log in; `RESEND_API_KEY` with `MAIL_FROM` delivers
-the links by email (otherwise they are printed in the server log). Docker Compose with Postgres
-and nginx: [deploy/DEPLOY.md](deploy/DEPLOY.md).
-</details>
-
-<details>
 <summary><b>Command line</b></summary>
 
 ```bash
@@ -291,8 +281,7 @@ sameshot/
   framediff.py      the red/green diff and the score
   openrouter.py     chat, image and video endpoints
   google.py         the same, straight to Gemini and Veo
-  auth.py, db.py    login links, sessions, local single-user mode
-  store.py          one folder per project under data/users/<id>/
+  store.py          one folder per project under data/
   export.py, cli.py the gallery export and the command line
 web/                single-page UI, no build step
 eval/               offline cases for the prompt checker
@@ -303,6 +292,7 @@ examples/           the gallery
 <details>
 <summary><b>Limits</b></summary>
 
+- One person, one computer: there is no login, so the app refuses callers from anywhere else.
 - Veo makes 4, 6 or 8 second clips at 16:9 or 9:16, so a longer original comes back shorter.
 - Text-only mode does not keep the subject's identity. Use frame-locked when it matters.
 - Photos: JPEG, PNG or WebP. A batch is at most 12 changes.
