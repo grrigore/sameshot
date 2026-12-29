@@ -33,7 +33,10 @@ log = logging.getLogger("sameshot.auth")
 LINK_TTL = timedelta(minutes=15)
 SESSION_TTL = timedelta(days=30)
 COOKIE = "sameshot_session"
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+# Each dot can only match in one place, so a long bad address fails at once instead of being
+# retried at every dot.
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$")
+EMAIL_MAX = 254     # the longest address mail can be delivered to
 
 
 class AuthError(Exception):
@@ -116,7 +119,7 @@ def local_user() -> Optional[Dict[str, Any]]:
 def request_link(email: str) -> Dict[str, Any]:
     """Create a link for `email` and deliver it. Returns how it was delivered."""
     email = email.strip().lower()
-    if not EMAIL_RE.match(email):
+    if len(email) > EMAIL_MAX or not EMAIL_RE.match(email):
         raise AuthError("That does not look like an email address.")
     allowed = allowed_emails()
     if allowed is not None and email not in allowed:

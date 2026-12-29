@@ -21,7 +21,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from .frames import ffmpeg_bin, seek_args
+from .frames import SAFE_INPUT, ffmpeg_bin, seek_args
 
 _YAVG_RE = re.compile(r"lavfi\.signalstats\.YAVG=([0-9.]+)")
 _SIZE_RE = re.compile(r",\s*(\d{2,5})x(\d{2,5})")
@@ -57,7 +57,7 @@ def _grab(source: Path, timestamp: float, dest: Path, width: int, height: Option
         dest.unlink()
     proc = _run([
         ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-y",
-        *seek_args(timestamp), "-i", str(source),
+        *seek_args(timestamp), *SAFE_INPUT, "-i", str(source),
         "-frames:v", "1", "-vf", scale, "-q:v", "3",
         str(dest),
     ])

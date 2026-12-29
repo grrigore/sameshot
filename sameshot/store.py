@@ -19,6 +19,8 @@ from typing import Any, Dict, Iterator, List, Optional
 from .db import DATA_DIR  # one data folder for files and the database
 
 ROOT = Path(__file__).resolve().parent.parent
+# Ids are made here (a slug and hex), so anything else is somebody probing for a path.
+_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}")
 _LOCK = threading.Lock()
 _EDIT_LOCKS: Dict[str, threading.Lock] = {}
 
@@ -36,15 +38,19 @@ def now() -> float:
     return time.time()
 
 
+class BadId(ValueError):
+    """An owner or project id that this app could never have made."""
+
+
 def user_dir(owner: str) -> Path:
-    if not owner or "/" in owner or owner.startswith("."):
-        raise ValueError("Bad owner id")
+    if not _ID_RE.fullmatch(owner):
+        raise BadId("Bad owner id")
     return DATA_DIR / "users" / owner
 
 
 def project_dir(owner: str, project_id: str) -> Path:
-    if not project_id or "/" in project_id or project_id.startswith("."):
-        raise ValueError("Bad project id")
+    if not _ID_RE.fullmatch(project_id):
+        raise BadId("Bad project id")
     return user_dir(owner) / project_id
 
 

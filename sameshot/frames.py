@@ -12,6 +12,16 @@ _SIZE_RE = re.compile(r"Video:.*?,\s*(\d{2,5})x(\d{2,5})")
 _FPS_RE = re.compile(r"(\d+(?:\.\d+)?)\s*fps")
 
 
+# What may be uploaded, and the only containers ffmpeg may open it as. ffmpeg goes by content,
+# not by name, and a playlist (HLS, concat) is a text file that points at other files on this
+# machine: opened as a clip, it would hand its sender frames of somebody else's.
+VIDEO_TYPES = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".mpg", ".mpeg", ".ts", ".mts",
+               ".m2ts", ".3gp", ".ogv", ".wmv", ".flv"}
+_CONTAINERS = ("mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpeg,mpegts,ogg,asf,flv,"
+               "image2,jpeg_pipe,png_pipe,webp_pipe")
+SAFE_INPUT = ["-format_whitelist", _CONTAINERS]
+
+
 def ffmpeg_bin() -> str:
     """System ffmpeg if present, otherwise the binary shipped with imageio-ffmpeg."""
     found = shutil.which("ffmpeg")
@@ -30,7 +40,7 @@ def _run(args: List[str]) -> subprocess.CompletedProcess:
 
 def probe(video: Path) -> Dict[str, float]:
     """Duration, pixel size and fps, parsed from ffmpeg's own stderr (no ffprobe needed)."""
-    proc = _run([ffmpeg_bin(), "-hide_banner", "-i", str(video)])
+    proc = _run([ffmpeg_bin(), "-hide_banner", *SAFE_INPUT, "-i", str(video)])
     err = proc.stderr or ""
     duration_match = _DURATION_RE.search(err)
     if not duration_match:
@@ -91,7 +101,7 @@ def extract_frames(
         proc = _run([
             binary, "-hide_banner", "-loglevel", "error", "-y",
             "-ss", "{0:.3f}".format(timestamp),
-            "-i", str(video),
+            *SAFE_INPUT, "-i", str(video),
             "-frames:v", "1", "-vf", scale, "-q:v", "3",
             str(path),
         ])
@@ -121,7 +131,7 @@ def extract_at(video: Path, timestamp: float, dest: Path, width: int = 1280) -> 
     proc = _run([
         ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-y",
         *seek_args(timestamp),
-        "-i", str(video),
+        *SAFE_INPUT, "-i", str(video),
         "-frames:v", "1", "-vf", "scale={0}:-2:flags=lanczos".format(width), "-q:v", "2",
         str(dest),
     ])
@@ -143,7 +153,7 @@ def make_poster(video: Path, dest: Path, width: int = 480, still: bool = False) 
 
 def image_size(image: Path) -> Dict[str, int]:
     """Width and height of a photo; raises when ffmpeg cannot read it as an image."""
-    proc = _run([ffmpeg_bin(), "-hide_banner", "-i", str(image)])
+    proc = _run([ffmpeg_bin(), "-hide_banner", *SAFE_INPUT, "-i", str(image)])
     match = _SIZE_RE.search(proc.stderr or "")
     if not match or "Video:" not in (proc.stderr or ""):
         raise RuntimeError("Cannot read {0}. Is it a valid image?".format(image.name))

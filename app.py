@@ -20,7 +20,7 @@ from sameshot import analyze as analyze_mod
 from sameshot import auth, config, db, framediff, generate, jobs, llm, openrouter, secrets, stills, store
 from sameshot import edit as edit_mod
 from sameshot import export as export_mod
-from sameshot.frames import Frame, extract_frames, image_size, make_poster, probe
+from sameshot.frames import VIDEO_TYPES, Frame, extract_frames, image_size, make_poster, probe
 
 ROOT = Path(__file__).resolve().parent
 WEB_DIR = ROOT / "web"
@@ -372,6 +372,8 @@ async def upload_project(file: UploadFile = File(...), user: Dict[str, Any] = De
     suffix = Path(file.filename).suffix.lower()
     if photo and suffix not in stills.IMAGE_TYPES:
         raise HTTPException(400, "Photos must be JPEG, PNG or WebP.")
+    if not photo and suffix and suffix not in VIDEO_TYPES:
+        raise HTTPException(400, "That is not a clip format SameShot opens. Use MP4, MOV or WebM.")
     owner = user["id"]
     project = store.create(owner, file.filename)
     folder = store.project_dir(owner, project["id"])
@@ -1001,6 +1003,11 @@ def get_job(job_id: str, user: Dict[str, Any] = Depends(current_user)) -> Dict[s
     if not job or job.get("owner") not in (None, user["id"]):
         raise HTTPException(404, "No such job")
     return job
+
+
+@app.exception_handler(store.BadId)
+def bad_id_handler(_request: Any, _exc: store.BadId) -> JSONResponse:
+    return JSONResponse({"detail": "Not found"}, status_code=404)
 
 
 @app.exception_handler(KeyError)

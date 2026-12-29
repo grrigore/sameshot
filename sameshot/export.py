@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import framediff, store
-from .frames import ffmpeg_bin, probe, seek_args
+from .frames import SAFE_INPUT, ffmpeg_bin, probe, seek_args
 
 # README-sized: an 8s side-by-side stays around 2-3 MB.
 GIF_HEIGHT = 240
@@ -80,11 +80,11 @@ def _gif(source: Path, render: Path, dest: Path, still_source: bool, source_len:
     show the same moment side by side."""
     length = max(render_len, 1.0)
     if still_source:
-        inputs = ["-loop", "1", "-t", "{0:.2f}".format(length), "-i", str(source)]
+        inputs = ["-loop", "1", "-t", "{0:.2f}".format(length), *SAFE_INPUT, "-i", str(source)]
         left = "[0:v]scale=-2:{0},fps={1}[a]".format(GIF_HEIGHT, GIF_FPS)
     else:
         factor = length / max(source_len, 0.1)
-        inputs = ["-i", str(source)]
+        inputs = [*SAFE_INPUT, "-i", str(source)]
         left = "[0:v]setpts={0:.4f}*PTS,scale=-2:{1},fps={2}[a]".format(factor, GIF_HEIGHT, GIF_FPS)
     graph = ";".join([
         left,
@@ -93,7 +93,7 @@ def _gif(source: Path, render: Path, dest: Path, still_source: bool, source_len:
         "[s0]palettegen=max_colors={0}:stats_mode=diff[p]".format(GIF_COLOURS),
         "[s1][p]paletteuse=dither=bayer:bayer_scale=4",
     ])
-    return _run([*inputs, "-i", str(render), "-filter_complex", graph, "-t", "{0:.2f}".format(length), str(dest)])
+    return _run([*inputs, *SAFE_INPUT, "-i", str(render), "-filter_complex", graph, "-t", "{0:.2f}".format(length), str(dest)])
 
 
 def _side_by_side(left: Path, right: Path, dest: Path) -> bool:
@@ -103,7 +103,7 @@ def _side_by_side(left: Path, right: Path, dest: Path) -> bool:
 
 
 def _still(source: Path, at: float, dest: Path) -> bool:
-    return _run([*seek_args(at), "-i", str(source), "-frames:v", "1", "-q:v", "2", str(dest)])
+    return _run([*seek_args(at), *SAFE_INPUT, "-i", str(source), "-frames:v", "1", "-q:v", "2", str(dest)])
 
 
 def export(project: Dict[str, Any], out: Path, render_ids: Optional[List[str]] = None,

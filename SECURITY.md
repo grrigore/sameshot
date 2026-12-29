@@ -42,6 +42,11 @@ closes DNS rebinding, and a change asked for by another origin is refused.
 - **Isolation**: every user's clips, prompts and renders live under `data/users/<id>/` and are
   served only to that user.
 
+## What can be uploaded
+
+Photos (JPEG, PNG, WebP) and ordinary clip formats. ffmpeg is told which containers it may open,
+so a playlist that points at other files on the server is refused.
+
 ## What the hosted operator can see
 
 Whoever runs a hosted copy has the uploaded clips and renders on their disk, and the emails
