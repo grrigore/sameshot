@@ -1,0 +1,31 @@
+name: Bad result
+description: The render does not match the edit you asked for.
+labels: [bad-result]
+body:
+  - type: input
+    id: edit
+    attributes:
+      label: The edit you typed
+      placeholder: make the dog black
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: The prompt it produced
+      description: Copy it from Prompts → diff.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What came back
+      description: What is wrong. Screenshots of the split or diff view help most.
+    validations:
+      required: true
+  - type: input
+    id: models
+    attributes:
+      label: Models and mode
+      placeholder: veo-3.1, frame-locked, 8s 1080p

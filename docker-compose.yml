@@ -1,0 +1,58 @@
+services:
+  app:
+    build: .
+    image: sameshot:latest
+    container_name: sameshot
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sameshot}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sameshot}
+      # Public URL, used to build the login links. Must match the nginx server_name.
+      APP_URL: ${APP_URL}
+      # Signs the session cookie. SECRET - .env only, never committed. `openssl rand -hex 32`.
+      SAMESHOT_SECRET: ${SAMESHOT_SECRET}
+      # A server always asks for a login link; never the local auto-login (see SECURITY.md).
+      SAMESHOT_AUTH: login
+      # Who may log in. Comma-separated emails; blank = anyone with an inbox.
+      SAMESHOT_ALLOWED_EMAILS: ${SAMESHOT_ALLOWED_EMAILS:-}
+      # Login emails through Resend. Without both, links are printed to `docker compose logs app`.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      # The machine's own keys are offered ONLY to localhost callers (see app.server_key_allowed).
+      # Behind nginx every caller is remote, so on the server these are effectively unused;
+      # visitors bring their own keys through Settings.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      SAMESHOT_SERVER_KEY: ${SAMESHOT_SERVER_KEY:-local}
+      SAMESHOT_MAX_UPLOAD_MB: ${SAMESHOT_MAX_UPLOAD_MB:-300}
+    ports:
+      - "127.0.0.1:31850:8000"
+    volumes:
+      - app-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/me')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  postgres:
+    image: postgres:17
+    container_name: sameshot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sameshot}
+      POSTGRES_USER: ${POSTGRES_USER:-sameshot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sameshot} -d ${POSTGRES_DB:-sameshot}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  app-data:
+  pg-data:

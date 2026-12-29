@@ -1,0 +1,22 @@
+[
+  {
+    "folder": "01-make-the-dog-black-v1",
+    "label": "make the dog black (v1)",
+    "mode": "frame_locked",
+    "model": "google/veo-3.1-lite",
+    "cost": 0.12,
+    "kept": 57.1,
+    "clip": true,
+    "prompt": "A flat-coated retriever with glossy black fur and a bright red collar runs energetically. At 0s, a wide shot shows the dog running left to right along the water's edge. At 1s, cut to a medium tracking shot from the side. At 3s, a close-up of front paws splashing in wet sand. At 4s, a medium close-up running directly towards the camera. At 5s, a wide shot from behind as it runs away. At 6s, a medium profile tracking shot left to right. At 8s, a medium shot running towards the camera. Set on a flat sandy beach with wet sand reflections, gentle waves, and a clear pale blue sky. Bright natural sunlight uses strong fill and rim light to reveal texture in the black fur. Shot from a low angle tracking at eye level, with dynamic movement, varying focal lengths, and shallow depth of field in close-ups. Live action, bright natural color grading, smooth high-framerate motion."
+  },
+  {
+    "folder": "02-add-a-second-dog-next-to-the-existing-on",
+    "label": "add a second dog next to the existing one",
+    "mode": "frame_locked",
+    "model": "google/veo-3.1",
+    "cost": 1.6,
+    "kept": 61.1,
+    "clip": true,
+    "prompt": "Two golden retrievers, one in a red collar and one in blue, run side-by-side on a wet sandy beach. At 0s, a wide shot shows them running left to right. At 2s, close-up on paws splashing. At 3s, medium shot of them running toward the camera. At 5s, wide shot from behind as they run away. At 6s, medium profile running right to left. At 8s, medium shot running toward the camera. Environment is a flat beach with wet sand reflections, ocean waves, and clear sky. Bright sunlight creates rim light on fur. Low angle tracking camera, variable focal length, shallow depth of field in close-ups. Live action, realistic, bright natural grade, smooth high frame rate, 16:9."
+  }
+]

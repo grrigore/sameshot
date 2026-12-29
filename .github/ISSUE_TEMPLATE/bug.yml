@@ -1,0 +1,24 @@
+name: Bug
+description: Something breaks, errors or hangs.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or error
+      description: The job log from the UI, or the server output. Remove any key before pasting.
+      render: text
+  - type: input
+    id: setup
+    attributes:
+      label: Setup
+      description: OS, Python version, ./run.sh or Docker, OpenRouter or Google key.
+    validations:
+      required: true

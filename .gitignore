@@ -1,0 +1,22 @@
+# secrets — never commit the OpenRouter key
+.env
+
+# generated at runtime: uploads, frames, renders
+data/
+out/
+
+# sample footage (big binaries, not part of the app)
+*.mp4
+
+# design source bundle from Claude Design
+design/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# working notes, not part of the app
+notes/

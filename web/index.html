@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SameShot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/components.css">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="logo"></span>SameShot</div>
+  <span class="vdiv"></span>
+  <span class="clipname" id="clip-name"></span>
+  <div class="chips" id="clip-chips"></div>
+  <span class="grow"></span>
+  <div class="status hidden" id="status-pill"><span class="dot"></span><span id="status-text"></span></div>
+  <span class="key mono" id="key-status">…</span>
+  <button class="ui-btn small" id="btn-settings" title="API keys">Settings</button>
+  <span class="who mono" id="who"></span>
+  <button class="ui-btn quiet small hidden" id="btn-logout">Log out</button>
+</header>
+
+<section class="login hidden" id="login">
+  <div class="login-card">
+    <div class="brand"><span class="logo"></span>SameShot</div>
+    <h1>Log in</h1>
+    <p class="dim">Type your email and we send you a link. No password.</p>
+    <form id="login-form">
+      <input type="email" class="ui-input big" id="login-email" placeholder="you@company.com" autocomplete="email" required>
+      <button class="ui-btn primary" id="login-send">Send me a link</button>
+    </form>
+    <p class="login-msg hidden" id="login-msg"></p>
+  </div>
+</section>
+
+<div class="app">
+
+  <aside class="rail rail-left">
+    <div class="rail-head">
+      <span class="lab" id="clips-count">Clips</span>
+      <span class="head-actions">
+        <button class="plus" id="btn-add" title="Add a clip or a photo">+</button>
+        <button class="plus" id="btn-rail" title="Collapse the rail">‹</button>
+      </span>
+    </div>
+    <div class="clips" id="library"></div>
+    <label class="addclip" id="dropzone"><input type="file" id="file-input" accept="video/*,image/jpeg,image/png,image/webp" hidden>Add clip or photo</label>
+    <button class="addclip describe" id="btn-describe" type="button">Describe a shot…</button>
+    <div class="hr"></div>
+    <div class="rail-head"><span class="lab">Queue</span></div>
+    <div class="queue" id="queue"></div>
+    <span class="grow"></span>
+    <div class="rail-foot mono" id="spent"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="keygate hidden" id="keygate">
+      <div>
+        <b>This app runs on your own API key.</b>
+        <span>Add an OpenRouter or Google AI Studio key — it stays in this browser and runs on your own credit.</span>
+      </div>
+      <span class="grow"></span>
+      <button class="ui-btn accent small" id="btn-gate">Add your key</button>
+    </div>
+
+    <section class="empty" id="empty">
+      <h2>Start from a shot you already have</h2>
+      <p>Drop a photo or a clip anywhere here. Describe one change. You get the same shot back with
+         only that changed, and a diff that proves it.</p>
+      <p class="dim">Photos are the cheap way in: an edit costs about 15¢, ten run as one batch, and
+         the one you like becomes a clip.</p>
+      <div class="examples hidden" id="examples"></div>
+      <div class="startor" aria-hidden="true"><span></span>no photo yet? describe a shot<span></span></div>
+      <form class="startform" id="start-form" autocomplete="off">
+        <label for="start-prompt" class="sr-only">Describe a shot to start from</label>
+        <input type="text" class="ui-input big" id="start-prompt" maxlength="1000"
+               placeholder="a golden retriever running along a wet beach, low angle, morning light">
+        <div id="start-count" title="how many options to generate"></div>
+        <button class="ui-btn primary" id="start-go" type="submit">Generate the original<span class="ui-cost mono" id="start-cost"></span></button>
+      </form>
+      <p class="dim startnote">The one you pick becomes your original. From there it is the same loop: one change at a time, with proof.</p>
+    </section>
+
+    <section class="work hidden" id="workspace">
+
+      <div class="pickwrap hidden" id="pickwrap"></div>
+
+      <div class="row head-row">
+        <span class="lab">Compare</span>
+        <div id="seg-view"></div>
+        <span class="grow"></span>
+        <button class="ui-btn small accent" id="btn-present" title="Full screen, one result at a time (P)">Present</button>
+        <button class="ui-btn small" id="btn-swap">Swap sides</button>
+        <button class="ui-btn small" id="btn-loop">Loop shot</button>
+      </div>
+
+      <div class="viewer split" id="viewer">
+        <figure class="pane" id="pane-a">
+          <div class="pane-head">
+            <span class="lab" id="a-label">Original</span>
+            <span class="pane-title" id="a-title"></span>
+            <span class="grow"></span>
+            <span class="mono dimmest" id="a-meta">source</span>
+          </div>
+          <div class="screen"><video id="video-a" playsinline></video><img class="still hidden" id="img-a" alt=""></div>
+        </figure>
+        <figure class="pane" id="pane-b">
+          <div class="pane-head">
+            <span class="lab on" id="b-label">Render</span>
+            <span class="pane-title" id="b-title"></span>
+            <span class="grow"></span>
+            <span class="mono dimmest" id="b-meta"></span>
+          </div>
+          <div class="screen">
+            <video id="video-b" playsinline></video>
+            <img class="still hidden" id="img-b" alt="">
+            <div class="placeholder hidden" id="b-placeholder"><span>rendering — the result lands here</span></div>
+            <div class="progline hidden" id="b-progress"><i></i></div>
+          </div>
+        </figure>
+        <div class="wipe-handle hidden" id="wipe-handle"></div>
+      </div>
+
+      <div class="diffwrap hidden" id="diffwrap">
+        <div class="diffbar">
+          <div class="group">
+            <span class="lab">Sample</span>
+            <div class="ui-select" id="sel-diff-count"></div>
+            <button class="ui-btn" id="btn-diff-run">Compare</button>
+          </div>
+          <div class="group">
+            <span class="lab">Show changes above</span>
+            <input type="range" class="ui-range" id="diff-threshold" min="0" max="40" step="1" value="0" aria-label="Show changes above this percentage">
+            <span class="mono pct" id="diff-threshold-label">0%</span>
+          </div>
+          <span class="grow"></span>
+          <div class="stats mono" id="diff-summary"></div>
+        </div>
+        <div class="stripwrap">
+          <div class="diffstrip" id="diffstrip"></div>
+          <div class="striplimit hidden" id="strip-limit"></div>
+          <div class="stripaxis mono"><span id="strip-start">0.0s</span><span id="strip-end"></span></div>
+        </div>
+        <div class="diffgrid" id="diffgrid"></div>
+      </div>
+
+      <div class="gridwrap hidden" id="gridwrap"></div>
+
+      <div class="proofwrap hidden" id="proofwrap"></div>
+
+      <div class="transport" id="transport">
+        <button class="play" id="btn-play" aria-label="Play"></button>
+        <span class="mono" id="time-now">0:00.0</span>
+        <div class="track" id="track">
+          <div class="segs" id="segs"></div>
+          <div class="playhead" id="playhead"></div>
+        </div>
+        <span class="mono dim" id="time-total">0:00.0</span>
+        <button class="ui-btn small" id="btn-sound">sound off</button>
+        <div class="lock" id="lock"><span class="dot"></span>scrubbers locked</div>
+      </div>
+
+      <div class="strip" id="filmstrip"></div>
+
+      <div class="composer">
+        <div class="row">
+          <input type="text" class="ui-input big" id="change-input" aria-label="Describe one change"
+                 placeholder="One change, in plain words — e.g. make the dog black">
+          <button class="ui-btn primary" id="btn-render">Render<span class="ui-cost mono" id="cost"></span></button>
+          <button class="ui-btn hidden" id="btn-batch" title="Several changes at once, one edited photo each">Batch…</button>
+        </div>
+        <div class="row wrap">
+          <span class="lab">Try</span>
+          <div class="chiprow" id="suggestions"></div>
+        </div>
+        <div class="hr"></div>
+        <div class="row wrap">
+          <div id="seg-mode"></div>
+          <span class="hint" id="mode-hint"></span>
+          <span class="grow"></span>
+          <button class="ui-btn quiet small" id="btn-options">Advanced options</button>
+        </div>
+        <div class="row options hidden" id="options">
+          <div class="ui-select" id="sel-variant" title="prompt to render" data-placeholder="no prompt yet"></div>
+          <div class="ui-select" id="sel-image-model" title="image model — edits photos and first frames"></div>
+          <div class="ui-select" id="sel-model" title="video model"></div>
+          <div class="ui-select" id="sel-duration" title="duration"></div>
+          <div class="ui-select" id="sel-resolution" title="resolution"></div>
+          <label class="ui-check" title="generate audio"><input type="checkbox" id="chk-audio"><span class="track"></span><span>audio</span></label>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <aside class="rail rail-right">
+    <div class="rtabs" id="rtabs">
+      <button data-tab="read" class="on">Read</button>
+      <button data-tab="prompts">Prompts</button>
+      <button data-tab="renders">Renders</button>
+    </div>
+    <div class="rail-body">
+      <div id="tab-read"></div>
+      <div id="tab-prompts" class="hidden"></div>
+      <div id="tab-renders" class="hidden"></div>
+    </div>
+    <div class="rail-foot buttons">
+      <button class="ui-btn small mono" id="btn-json">raw json</button>
+      <button class="ui-btn small mono" id="btn-analyze">re-read clip</button>
+    </div>
+  </aside>
+
+</div>
+
+<dialog id="prompt-dialog" class="wide-dialog">
+  <div id="prompt-dialog-body"></div>
+  <form method="dialog"><button class="ui-btn small">close</button></form>
+</dialog>
+
+<dialog id="settings-dialog" class="wide-dialog settings">
+  <header class="dlg-head">
+    <h2>API keys</h2>
+    <span class="grow"></span>
+    <form method="dialog"><button class="ui-btn small">close</button></form>
+  </header>
+  <p class="dlg-note" id="settings-note"></p>
+  <div id="settings-body"></div>
+</dialog>
+
+<div class="present hidden" id="present" role="dialog" aria-modal="true" aria-label="Presentation">
+  <header class="pr-top">
+    <div class="brand"><span class="logo"></span>SameShot</div>
+    <span class="pr-project" id="pr-project"></span>
+    <span class="grow"></span>
+    <span class="mono pr-count" id="pr-count"></span>
+    <button class="ui-btn small" id="pr-close" title="Exit (Esc)">Exit</button>
+  </header>
+  <div class="pr-body"></div>
+  <footer class="pr-bottom">
+    <button class="ui-btn small" id="pr-prev" title="Previous (←)">←</button>
+    <button class="ui-btn small" id="pr-next" title="Next (→)">→</button>
+    <span class="pr-hint mono">Space replay · D diff · S save card · ← → next · Esc exit</span>
+    <span class="grow"></span>
+    <button class="ui-btn small" id="pr-diff" title="Lay the red/green diff over the result (D)">Diff</button>
+    <button class="ui-btn small accent" id="pr-save" title="Save a before/after card (S)">Save card</button>
+  </footer>
+</div>
+
+<dialog id="start-dialog" class="wide-dialog">
+  <header class="dlg-head">
+    <h2>Start from a description</h2>
+    <span class="grow"></span>
+    <form method="dialog"><button class="ui-btn small">close</button></form>
+  </header>
+  <p class="dlg-note">No photo yet? Describe the shot. You get a few options; the one you pick becomes the original, and every change after it is measured against it.</p>
+  <form class="startform" id="dlg-form" autocomplete="off">
+        <label for="dlg-prompt" class="sr-only">Describe a shot to start from</label>
+        <input type="text" class="ui-input big" id="dlg-prompt" maxlength="1000"
+               placeholder="a golden retriever running along a wet beach, low angle, morning light">
+        <div id="dlg-count" title="how many options to generate"></div>
+        <button class="ui-btn primary" id="dlg-go" type="submit">Generate the original<span class="ui-cost mono" id="dlg-cost"></span></button>
+      </form>
+</dialog>
+
+<dialog id="batch-dialog" class="wide-dialog batch">
+  <header class="dlg-head">
+    <h2>Batch — one photo, several changes</h2>
+    <span class="grow"></span>
+    <form method="dialog"><button class="ui-btn small">close</button></form>
+  </header>
+  <p class="dlg-note">One change per line. Each gets its own prompt and its own edited photo, side by
+    side in the grid, with what it cost and how much of the frame it kept. Animate the one you like.</p>
+  <textarea class="pedit batch-input" id="batch-input" rows="9" spellcheck="false"></textarea>
+  <div class="row batch-foot">
+    <span class="mono dim" id="batch-estimate"></span>
+    <span class="grow"></span>
+    <button class="ui-btn primary" id="batch-run">Edit them all</button>
+  </div>
+</dialog>
+
+<dialog id="json-dialog"><pre id="json-body"></pre><form method="dialog"><button class="ui-btn small">close</button></form></dialog>
+
+<script src="/static/keys.js"></script>
+<script src="/static/ui.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/present.js"></script>
+</body>
+</html>

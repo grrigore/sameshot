@@ -1,0 +1,401 @@
+{
+ "scenarios": [
+  {
+   "id": "beach-dog",
+   "duration": 8,
+   "base": "Subject: Golden Retriever, light golden fur, red collar with a black buckle.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The golden retriever runs left to right along the shoreline. Sunlit wet sand. SFX: Panting, paws on wet sand, waves.\n[00:03-00:05] Extreme close-up, low angle, static, shallow depth of field. The golden retriever's paws strike the sand, kicking up droplets. Sunlit wet sand. SFX: Loud splash.\n[00:05-00:08] Medium shot, eye level, dolly out, medium depth of field. The golden retriever runs towards the lens, ears flapping. Sunlit wet sand. SFX: Panting, waves.\nStyle: Live action, naturalistic grade, warm hard sunlight from the left, 16:9, 24 fps.",
+   "variants": [
+    {
+     "change": "make the dog black",
+     "negative": "watermark, subtitles, captions, text, golden fur, blonde fur",
+     "prompt": "Subject: Flat-coated retriever, glossy black fur, red collar with a black buckle.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The black retriever runs left to right along the shoreline. Sunlit wet sand. SFX: Panting, paws on wet sand, waves.\n[00:03-00:05] Extreme close-up, low angle, static, shallow depth of field. The black retriever's paws strike the sand, kicking up droplets. Sunlit wet sand. SFX: Loud splash.\n[00:05-00:08] Medium shot, eye level, dolly out, medium depth of field. The black retriever runs towards the lens, ears flapping. Sunlit wet sand. SFX: Panting, waves.\nStyle: Live action, naturalistic grade, warm sunlight from the left with soft fill to hold texture in the black coat, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "at night",
+     "negative": "watermark, subtitles, captions, text, daylight, sun",
+     "prompt": "Subject: Golden Retriever, light golden fur, red collar with a black buckle.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The golden retriever runs left to right along the shoreline. Moonlit wet sand. SFX: Panting, paws on wet sand, waves.\n[00:03-00:05] Extreme close-up, low angle, static, shallow depth of field. The golden retriever's paws strike the sand, kicking up droplets. Sunlit wet sand. SFX: Loud splash.\n[00:05-00:08] Medium shot, eye level, dolly out, medium depth of field. The golden retriever runs towards the lens, ears flapping. Cool moonlight. SFX: Panting, waves.\nStyle: Live action, cool nighttime grade, moonlight with soft fill, 16:9, 24 fps.",
+     "expect": [
+      "absent from block(s) at 3s"
+     ]
+    },
+    {
+     "change": "add a second dog running alongside",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Two golden retrievers, light golden fur; the first wears a red collar, the second a blue collar.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The two retrievers run left to right along the shoreline. Sunlit wet sand. SFX: Panting, paws on wet sand, waves.\n[00:03-00:05] Extreme close-up, low angle, static, shallow depth of field. The lead retriever's paws strike the sand, kicking up droplets. Sunlit wet sand. SFX: Loud splash.\n[00:05-00:08] Medium shot, eye level, dolly out, medium depth of field. The two retrievers run towards the lens, ears flapping. Sunlit wet sand. SFX: Panting, waves.\nStyle: Live action, naturalistic grade, warm hard sunlight from the left, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "shoot it in slow motion",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Golden Retriever, light golden fur, red collar with a black buckle.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The golden retriever runs left to right in slow motion. Sunlit wet sand, suspended droplets. SFX: Low panting, muffled waves.\n[00:03-00:05] Extreme close-up, low angle, static, shallow depth of field. The golden retriever's paws strike the sand in slow motion, droplets hanging. SFX: Deep splash.\n[00:05-00:08] Medium shot, eye level, dolly out, medium depth of field. The golden retriever runs towards the lens in slow motion. Sunlit spray. SFX: Slow panting.\nStyle: Live action, naturalistic grade, warm sunlight from the left, 16:9, 120 fps slow motion.",
+     "expect": []
+    },
+    {
+     "change": "make it a static wide shot throughout",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Golden Retriever, light golden fur, red collar with a black buckle.\n[00:00-00:03] Wide shot, eye level, static, deep depth of field. The golden retriever runs left to right along the shoreline. Sunlit wet sand. SFX: Panting, paws on wet sand, waves.\n[00:03-00:05] Wide shot, eye level, static, deep depth of field. The golden retriever crosses the frame, kicking up droplets. Sunlit wet sand. SFX: Loud splash.\n[00:05-00:08] Wide shot, eye level, static, deep depth of field. The golden retriever runs towards the lens, ears flapping. Sunlit wet sand. SFX: Panting, waves.\nStyle: Live action, naturalistic grade, warm hard sunlight from the left, 16:9, 24 fps.",
+     "expect": []
+    }
+   ]
+  },
+  {
+   "id": "city-walk",
+   "duration": 8,
+   "base": "Subject: Woman in her thirties, short dark hair, tan trench coat, leather satchel.\n[00:00-00:03] Medium shot, eye level, tracking alongside, shallow depth of field. The woman walks briskly along a shop-lined pavement. Midday city light. SFX: Footsteps, traffic hum.\n[00:03-00:06] Wide shot, high angle, static, deep depth of field. The woman crosses a busy junction. Midday city light. SFX: Crossing beeps, passing cars.\n[00:06-00:08] Close-up, eye level, dolly in, shallow depth of field. The woman glances over her shoulder, then away. Midday city light. SFX: Distant siren.\nStyle: Live action, neutral grade, flat overcast daylight, 16:9, 24 fps.",
+   "variants": [
+    {
+     "change": "heavy rain",
+     "negative": "watermark, subtitles, captions, text, dry pavement",
+     "prompt": "Subject: Woman in her thirties, short dark hair, soaked tan trench coat, leather satchel.\n[00:00-00:03] Medium shot, eye level, tracking alongside, shallow depth of field. The woman walks briskly through heavy rain. Rain-slicked pavement. SFX: Footsteps in puddles, downpour.\n[00:03-00:06] Wide shot, high angle, static, deep depth of field. The woman crosses a junction in the downpour. Rain streaking under headlights. SFX: Rain on metal, tyres through water.\n[00:06-00:08] Close-up, eye level, dolly in, shallow depth of field. The woman glances back, rain running down her face. SFX: Rain, distant siren.\nStyle: Live action, cool desaturated grade, flat storm light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make her coat red",
+     "negative": "watermark, subtitles, captions, text, tan coat",
+     "prompt": "Subject: Woman in her thirties, short dark hair, scarlet trench coat, leather satchel.\n[00:00-00:03] Medium shot, eye level, tracking alongside, shallow depth of field. The woman in the red coat walks briskly along the pavement. Midday city light. SFX: Footsteps, traffic hum.\n[00:03-00:06] Wide shot, static, deep depth of field. The woman in the red coat crosses a busy junction. Midday city light. SFX: Crossing beeps, passing cars.\n[00:06-00:08] Close-up, eye level, dolly in, shallow depth of field. The woman in the red coat glances over her shoulder. SFX: Distant siren.\nStyle: Live action, neutral grade, flat overcast daylight, 16:9, 24 fps.",
+     "expect": [
+      "camera changed at 3s"
+     ]
+    },
+    {
+     "change": "set it at dawn",
+     "negative": "watermark, subtitles, captions, text, midday sun",
+     "prompt": "Subject: Woman in her thirties, short dark hair, tan trench coat, leather satchel.\n[00:00-00:03] Medium shot, eye level, tracking alongside, shallow depth of field. The woman walks briskly along the empty pavement at dawn. First light on wet stone. SFX: Footsteps, faint traffic.\n[00:03-00:06] Wide shot, high angle, static, deep depth of field. The woman crosses a deserted junction at sunrise. Long dawn shadows. SFX: A lone car, birdsong.\n[00:06-00:08] Close-up, eye level, dolly in, shallow depth of field. The woman glances back into the early light. SFX: Distant siren.\nStyle: Live action, warm low-contrast grade, soft dawn light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "turn it into black and white film",
+     "negative": "watermark, subtitles, captions, text, colour",
+     "prompt": "Subject: Woman in her thirties, short dark hair, pale trench coat, leather satchel.\n[00:00-00:03] Medium shot, eye level, tracking alongside, shallow depth of field. The woman walks briskly along the pavement. Monochrome daylight. SFX: Footsteps, traffic hum.\n[00:03-00:06] Wide shot, high angle, static, deep depth of field. The woman crosses a busy junction. Monochrome daylight. SFX: Crossing beeps, cars.\n[00:06-00:08] Close-up, eye level, dolly in, shallow depth of field. The woman glances over her shoulder. Monochrome daylight. SFX: Distant siren.\nStyle: Black and white film, high contrast, visible grain, hard daylight, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "add a small dog on a lead",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Woman in her thirties, short dark hair, tan trench coat, leather satchel, walking a small wiry terrier on a red lead.\n[00:00-00:03] Medium shot, eye level, tracking alongside, shallow depth of field. The woman walks briskly, the terrier trotting at her heel while a courier bicycle weaves past, a bus pulls in behind her and a flock of pigeons scatters across the pavement in front of the pair as she checks her watch. Midday city light. SFX: Footsteps, claws on stone, traffic.\n[00:03-00:06] Wide shot, high angle, static, deep depth of field. The woman and the terrier cross a busy junction. Midday city light. SFX: Crossing beeps, cars.\n[00:06-00:08] Close-up, eye level, dolly in, shallow depth of field. The woman glances down at the terrier. SFX: Distant siren.\nStyle: Live action, neutral grade, flat overcast daylight, 16:9, 24 fps.",
+     "expect": [
+      "keep one idea per shot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drone-lake",
+   "duration": 8,
+   "base": "Subject: Alpine lake, turquoise water, pine forest on the far shore, snow-capped ridge behind.\n[00:00-00:04] Extreme wide shot, high angle, slow drone push in, deep depth of field. The lake sits still below the ridge. Clear midday light. SFX: Wind, distant water.\n[00:04-00:08] Wide shot, high angle, drone orbit right, deep depth of field. The shoreline pines slide past the frame. Clear midday light. SFX: Wind, birdcall.\nStyle: Live action aerial, naturalistic grade, hard midday sun, 16:9, 24 fps.",
+   "variants": [
+    {
+     "change": "in winter with snow",
+     "negative": "watermark, subtitles, captions, text, green grass",
+     "prompt": "Subject: Alpine lake, half-frozen turquoise water, snow-laden pines, snow-capped ridge.\n[00:00-00:04] Extreme wide shot, high angle, slow drone push in, deep depth of field. The frozen lake sits below the ridge. Snowfall drifting. SFX: Wind, ice creaking.\n[00:04-00:08] Wide shot, high angle, drone orbit right, deep depth of field. Snow-covered pines slide past the frame. Falling snow. SFX: Wind, muffled birdcall.\nStyle: Live action aerial, cold desaturated grade, flat winter light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "at sunset",
+     "negative": "watermark, subtitles, captions, text, midday sun",
+     "prompt": "Subject: Alpine lake, turquoise water, pine forest, snow-capped ridge.\n[00:00-00:04] Extreme wide shot, high angle, slow drone push in, deep depth of field. The lake mirrors the sunset sky. Golden hour light. SFX: Wind, distant water.\n[00:04-00:08] Wide shot, high angle, drone orbit right, deep depth of field. Pines glow in the low sun. Golden hour light. SFX: Wind, birdcall.\nStyle: Live action aerial, warm grade, low sunset light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "add a rowing boat on the water",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Alpine lake, turquoise water, pine forest, snow-capped ridge, a wooden rowing boat with a lone rower.\n[00:00-00:04] Extreme wide shot, high angle, slow drone push in, deep depth of field. The rowing boat crosses the still lake. Clear midday light.\n[00:04-00:08] Wide shot, high angle, drone orbit right, deep depth of field. The boat trails a wake past the pines. Clear midday light.\nStyle: Live action aerial, naturalistic grade, hard midday sun, 16:9, 24 fps.",
+     "expect": [
+      "no SFX clause"
+     ]
+    },
+    {
+     "change": "make it foggy",
+     "negative": "watermark, subtitles, captions, text, clear sky",
+     "prompt": "Subject: Alpine lake under fog, muted turquoise water, pines fading into mist.\n[00:00-00:04] Extreme wide shot, high angle, slow drone push in, deep depth of field. The lake lies under thick fog. SFX: Wind, dripping water.\n[00:04-00:08] Wide shot, high angle, drone orbit right, deep depth of field. Misty pines slide past the frame. SFX: Wind, muffled birdcall.\nStyle: Live action aerial, low-contrast grade, flat diffused light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "warmer, more cinematic grade",
+     "negative": "no text, without watermarks",
+     "prompt": "Subject: Alpine lake, turquoise water, pine forest, snow-capped ridge.\n[00:00-00:04] Extreme wide shot, high angle, slow drone push in, deep depth of field. The lake sits still below the ridge. SFX: Wind, distant water.\n[00:04-00:08] Wide shot, high angle, drone orbit right, deep depth of field. The shoreline pines slide past. SFX: Wind, birdcall.\nStyle: Live action aerial, warm teal-and-orange cinematic grade, soft golden light, anamorphic flare, 16:9, 24 fps.",
+     "expect": [
+      "instructive words",
+      "does not exclude subtitles"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "barista",
+   "duration": 8,
+   "base": "Subject: Barista in a black apron, forearm tattoos, behind a chrome espresso machine.\n[00:00-00:03] Close-up, eye level, static, shallow depth of field. Espresso streams into a white cup. Warm café light. SFX: Grinder, steam hiss.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. The barista swirls the pitcher and pours. Warm café light. SFX: Milk frothing, cup on saucer.\n[00:06-00:08] Close-up, high angle, static, shallow depth of field. A rosetta forms in the crema. Warm café light. SFX: Quiet café chatter.\nStyle: Live action, warm filmic grade, soft window light from the left, 16:9, 24 fps.",
+   "variants": [
+    {
+     "change": "make it a cold blue morning light",
+     "negative": "watermark, subtitles, captions, text, warm tungsten",
+     "prompt": "Subject: Barista in a black apron, forearm tattoos, behind a chrome espresso machine.\n[00:00-00:03] Close-up, eye level, static, shallow depth of field. Espresso streams into a white cup. Cold blue morning light. SFX: Grinder, steam hiss.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. The barista swirls the pitcher and pours. Cold blue morning light. SFX: Milk frothing.\n[00:06-00:08] Close-up, high angle, static, shallow depth of field. A rosetta forms in the crema. Cold blue morning light. SFX: Quiet chatter.\nStyle: Live action, cool filmic grade, hard blue window light from the left, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make the cup black ceramic",
+     "negative": "watermark, subtitles, captions, text, white cup",
+     "prompt": "Subject: Barista in a black apron, forearm tattoos, behind a chrome espresso machine, matte black ceramic cup.\n[00:00-00:03] Close-up, eye level, static, shallow depth of field. Espresso streams into the black cup. Warm café light. SFX: Grinder, steam hiss.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. The barista swirls the pitcher and pours. Warm café light. SFX: Milk frothing.\n[00:06-00:08] Close-up, high angle, static, shallow depth of field. A rosetta forms against the dark crema, rim light picking out the cup edge. SFX: Quiet chatter.\nStyle: Live action, warm filmic grade, soft window light from the left plus rim light to separate the black cup, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "slow motion pour",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Barista in a black apron, forearm tattoos, behind a chrome espresso machine.\n[00:00-00:03] Close-up, eye level, static, shallow depth of field. Espresso falls in slow motion into a white cup. SFX: Low grinder rumble.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. Milk folds into the cup in slow motion. SFX: Slowed frothing.\n[00:06-00:08] Close-up, high angle, static, shallow depth of field. The rosetta blooms in slow motion. SFX: Muted chatter.\nStyle: Live action, warm filmic grade, soft window light, 16:9, 120 fps slow motion.",
+     "expect": []
+    },
+    {
+     "change": "add a second barista in the background",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Two baristas: the first in a black apron with forearm tattoos at the machine, the second in a grey apron plating pastries behind.\n[00:00-00:03] Close-up, eye level, static, shallow depth of field. Espresso streams into a white cup, the second barista blurred behind. SFX: Grinder, steam hiss.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. The first barista pours while the second passes behind. SFX: Milk frothing, plates.\n[00:06-00:08] Close-up, high angle, static, shallow depth of field. A rosetta forms in the crema. SFX: Quiet chatter.\nStyle: Live action, warm filmic grade, soft window light from the left, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "shoot it as a vintage sepia home movie",
+     "negative": "watermark, subtitles, captions, text, modern colour",
+     "prompt": "[00:00-00:03] Close-up, eye level, static, shallow depth of field. Espresso streams into a pale cup. Sepia tones. SFX: Grinder, steam hiss.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. The barista swirls and pours. Sepia tones. SFX: Milk frothing.\n[00:06-00:08] Close-up, high angle, static, shallow depth of field. A rosetta forms in the crema. Sepia tones. SFX: Quiet chatter.\nStyle: Vintage 8mm home movie, heavy sepia, gate weave, dust and scratches, 16:9, 18 fps.",
+     "expect": [
+      "missing the `Subject:` line"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "forest-bike",
+   "duration": 8,
+   "base": "Subject: Cyclist in a yellow jersey on a black gravel bike, dust on the calves.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The cyclist rides a pine-lined gravel trail. Dappled afternoon sun. SFX: Tyres on gravel, birdsong.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. The cyclist stands on the pedals up a rise. Dappled sun. SFX: Chain, breathing.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The cyclist disappears round a bend. Dappled sun. SFX: Fading tyres.\nStyle: Live action, naturalistic grade, dappled afternoon sun, 16:9, 24 fps.",
+   "variants": [
+    {
+     "change": "heavy rain",
+     "negative": "watermark, subtitles, captions, text, dry trail",
+     "prompt": "Subject: Cyclist in a yellow jersey on a black gravel bike, soaked kit, mud-flecked legs.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The cyclist rides the trail through heavy rain. Mud spray. SFX: Tyres in mud, downpour.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. The cyclist stands on the pedals in the rain. Water off the helmet. SFX: Chain, breathing, rain.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The cyclist vanishes round a bend in the downpour. SFX: Fading tyres, rain.\nStyle: Live action, cool desaturated grade, flat storm light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make the jersey blue",
+     "negative": "watermark, subtitles, captions, text, yellow jersey",
+     "prompt": "Subject: Cyclist in a cobalt blue jersey on a black gravel bike, dust on the calves.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The blue-jersey cyclist rides the gravel trail. Dappled sun. SFX: Tyres on gravel, birdsong.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. The blue-jersey cyclist stands on the pedals. Dappled sun. SFX: Chain, breathing.\nStyle: Live action, naturalistic grade, dappled afternoon sun, 16:9, 24 fps.",
+     "expect": [
+      "2 shot blocks against 3",
+      "blocks end at 6s"
+     ]
+    },
+    {
+     "change": "at dusk",
+     "negative": "watermark, subtitles, captions, text, midday sun",
+     "prompt": "Subject: Cyclist in a yellow jersey on a black gravel bike, dust on the calves.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The cyclist rides the trail at dusk. Last light through the pines. SFX: Tyres on gravel, crickets.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. The cyclist climbs in the fading twilight. SFX: Chain, breathing.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The cyclist rounds a bend into the dusk. SFX: Fading tyres.\nStyle: Live action, cool low-light grade, soft dusk light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "add a dog running behind the bike",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Cyclist in a yellow jersey on a black gravel bike, followed by a lean brown collie.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The cyclist rides the trail, the collie loping behind. Dappled sun. SFX: Tyres, paws, birdsong.\n[00:03-00:06] Medium close-up, eye level, handheld follow, shallow depth of field. The cyclist climbs, the collie keeping pace. SFX: Chain, panting.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. Both round the bend and vanish. SFX: Fading tyres, paws.\nStyle: Live action, naturalistic grade, dappled afternoon sun, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "more epic, wider lenses",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Cyclist in a yellow jersey on a black gravel bike, dust on the calves.\n[00:00-00:03] Extreme wide shot, low angle, crane up, ultra wide lens, deep depth of field. The cyclist is small against towering pines. SFX: Tyres on gravel, wind.\n[00:03-00:06] Wide shot, low angle, tracking alongside, wide lens. The cyclist climbs the rise, trees sweeping past. SFX: Chain, breathing.\n[00:06-00:08] Extreme wide shot, high angle, crane up, ultra wide lens. The trail swallows the cyclist. SFX: Fading tyres.\nStyle: Live action, epic cinematic grade, godrays through pines, 2.39:1 letterbox, 24 fps.",
+     "expect": []
+    }
+   ]
+  },
+  {
+   "id": "night-cab",
+   "duration": 8,
+   "base": "Subject: Yellow taxi, wet bodywork, rain beading on the roof light.\n[00:00-00:03] Wide shot, low angle, static, deep depth of field. The taxi waits at a red light on a neon-lit street. Night, wet asphalt. SFX: Idling engine, rain.\n[00:03-00:05] Close-up, eye level, dolly right, shallow depth of field. Neon reflections slide across the wet door. SFX: Rain on metal.\n[00:05-00:08] Medium wide shot, high angle, tracking alongside, deep depth of field. The taxi pulls away through the junction. SFX: Tyres through water, horn.\nStyle: Live action, high-contrast neon grade, hard practical lights, 16:9, 24 fps.",
+   "variants": [
+    {
+     "change": "make the taxi black",
+     "negative": "watermark, subtitles, captions, text, yellow paint",
+     "prompt": "Subject: Black taxi, wet bodywork, rain beading on the roof light.\n[00:00-00:03] Wide shot, low angle, static, deep depth of field. The black taxi waits at a red light. Night, wet asphalt, neon rim light along the roofline. SFX: Idling engine, rain.\n[00:03-00:05] Close-up, eye level, dolly right, shallow depth of field. Neon slides across the black door, edges picked out by practical light. SFX: Rain on metal.\n[00:05-00:08] Medium wide shot, high angle, tracking alongside, deep depth of field. The black taxi pulls away. SFX: Tyres through water, horn.\nStyle: Live action, high-contrast neon grade with lifted shadows to hold detail in the black paint, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make it daytime",
+     "negative": "watermark, subtitles, captions, text, neon, night",
+     "prompt": "Subject: Yellow taxi, dry bodywork, roof light off.\n[00:00-00:03] Wide shot, low angle, static, deep depth of field. The taxi waits at a red light on a sunlit street. Midday. SFX: Idling engine, traffic.\n[00:03-00:05] Close-up, eye level, dolly right, shallow depth of field. Sunlight slides across the door. SFX: Passing cars.\n[00:05-00:08] Medium wide shot, high angle, tracking alongside, deep depth of field. The taxi pulls away through the junction. SFX: Tyres, horn.\nStyle: Live action, neutral daylight grade, hard midday sun, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "add snow falling",
+     "negative": "watermark, subtitles, captions, text, rain",
+     "prompt": "Subject: Yellow taxi, snow settling on the bonnet and roof light.\n[00:00-00:03] Wide shot, low angle, static, deep depth of field. The taxi waits at a red light as snow falls through the neon. SFX: Idling engine, muffled street.\n[00:03-00:05] Close-up, eye level, dolly right, shallow depth of field. Snowflakes melt on the warm bonnet. SFX: Faint hiss.\n[00:05-00:08] Medium wide shot, high angle, tracking alongside, deep depth of field. The taxi pulls away, snow swirling in its wake. SFX: Tyres on slush.\nStyle: Live action, cold neon grade, hard practicals through falling snow, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "handheld documentary feel",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Yellow taxi, wet bodywork, rain beading on the roof light.\n[00:00-00:03] Wide shot, low angle, handheld, deep depth of field. The taxi waits at a red light. Night, wet asphalt. SFX: Idling engine, rain.\n[00:03-00:05] Close-up, eye level, handheld drift, shallow depth of field. Neon reflections slide across the wet door. SFX: Rain on metal.\n[00:05-00:08] Medium wide shot, high angle, handheld follow, deep depth of field. The taxi pulls away. SFX: Tyres through water.\nStyle: Live action documentary, high-contrast neon grade, handheld shake, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make it foggy",
+     "negative": "watermark, subtitles, captions, text, clear air",
+     "prompt": "Subject: Yellow taxi, wet bodywork, fog rolling around the wheels.\n[00:02-00:05] Wide shot, low angle, static, deep depth of field. The taxi waits at a red light in thick fog. SFX: Idling engine, muffled street.\n[00:05-00:07] Close-up, eye level, dolly right, shallow depth of field. Neon bleeds through the mist on the wet door. SFX: Dripping metal.\n[00:07-00:08] Medium wide shot, high angle, tracking alongside, deep depth of field. The taxi fades into the fog. SFX: Tyres through water.\nStyle: Live action, low-contrast neon grade, heavy haze, 16:9, 24 fps.",
+     "expect": [
+      "first block starts at 2s"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "garden-bubbles",
+   "duration": 8,
+   "base": "Subject: Girl about six, denim dungarees, curly hair, blowing bubbles in a garden.\n[00:00-00:03] Medium shot, low angle, static, shallow depth of field. The girl blows a stream of bubbles. Warm late sun. SFX: Breath, garden birds.\n[00:03-00:06] Close-up, eye level, dolly in, shallow depth of field. Bubbles drift across her face as she laughs. Warm late sun. SFX: Laughter.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The girl chases bubbles across the lawn. Warm late sun. SFX: Running feet, laughter.\nStyle: Live action, warm nostalgic grade, soft backlight, 16:9, 24 fps.",
+   "variants": [
+    {
+     "change": "make the dungarees red",
+     "negative": "watermark, subtitles, captions, text, denim blue",
+     "prompt": "Subject: Girl about six, red corduroy dungarees, curly hair, blowing bubbles in a garden.\n[00:00-00:03] Medium shot, low angle, static, shallow depth of field. The girl in red dungarees blows a stream of bubbles. Warm late sun. SFX: Breath, garden birds.\n[00:03-00:06] Close-up, eye level, dolly in, shallow depth of field. Bubbles drift across her face as she laughs. Warm late sun. SFX: Laughter.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The girl in red dungarees chases bubbles. Warm late sun. SFX: Running feet, laughter.\nStyle: Live action, warm nostalgic grade, soft backlight, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "at dusk with fairy lights",
+     "negative": "watermark, subtitles, captions, text, daylight",
+     "prompt": "Subject: Girl about six, denim dungarees, curly hair, blowing bubbles under garden fairy lights.\n[00:00-00:03] Medium shot, low angle, static, shallow depth of field. The girl blows bubbles at dusk, fairy lights behind her. SFX: Breath, crickets.\n[00:03-00:06] Close-up, eye level, dolly in, shallow depth of field. Bubbles catch the fairy lights in the twilight. SFX: Laughter.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. She chases bubbles across the darkening lawn. SFX: Running feet, laughter.\nStyle: Live action, warm low-light grade, practical fairy lights, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "add a cat watching from the fence",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Girl about six, denim dungarees, curly hair; a grey tabby cat sits on the fence behind her.\n[00:00-00:03] Medium shot, low angle, static, shallow depth of field. The girl blows bubbles, the tabby watching from the fence. Warm late sun. SFX: Breath, birds.\n[00:03-00:06] Close-up, eye level, dolly in, shallow depth of field. Bubbles drift past her face as she laughs. Warm late sun. SFX: Laughter.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. She chases bubbles; the cat tracks them from the fence. SFX: Running feet.\nStyle: Live action, warm nostalgic grade, soft backlight, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make it look like 1990s camcorder footage",
+     "negative": "watermark, subtitles, captions, text, modern digital sharpness",
+     "prompt": "Subject: Girl about six, denim dungarees, curly hair, blowing bubbles in a garden.\n[00:00-00:03] Medium shot, low angle, static, deep depth of field. The girl blows a stream of bubbles. Warm late sun. SFX: Breath, birds, tape hiss.\n[00:03-00:06] Close-up, eye level, dolly in, deep depth of field. Bubbles drift across her face as she laughs. SFX: Laughter, tape hiss.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. She chases bubbles across the lawn. SFX: Running feet, tape hiss.\nStyle: 1990s Hi8 camcorder, soft interlaced video, blooming highlights, date stamp look, 4:3 pillarboxed, 30 fps.",
+     "expect": []
+    },
+    {
+     "change": "heavy rain",
+     "negative": "watermark, subtitles, captions, text, dry lawn",
+     "prompt": "Subject: Girl about six, denim dungarees, curly hair, blowing bubbles in a garden.\n[00:00-00:03] Medium shot, low angle, static, shallow depth of field. The girl blows a stream of bubbles in pouring rain. SFX: Rain, breath.\n[00:03-00:06] Close-up, eye level, dolly in, shallow depth of field. Bubbles drift across her face as she laughs. Warm late sun. SFX: Laughter.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The girl chases bubbles across the lawn. Warm late sun. SFX: Running feet.\nStyle: Live action, warm nostalgic grade, soft backlight, 16:9, 24 fps.",
+     "expect": [
+      "absent from block(s) at 3, 6s"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chef-pass",
+   "duration": 8,
+   "base": "Subject: Chef in a white jacket, close-cropped grey hair, plating at a steel pass.\n[00:00-00:04] Close-up, high angle, static, shallow depth of field. Tweezers place a herb on a scallop. Hard kitchen light. SFX: Ticket printer, extractor hum.\n[00:04-00:08] Medium close-up, eye level, dolly in, shallow depth of field. The chef wipes the rim and slides the plate to the pass. Hard kitchen light. SFX: Plate on steel, brief call.\nStyle: Live action, cool clinical grade, hard overhead light, 16:9, 24 fps.",
+   "variants": [
+    {
+     "change": "warm candlelit fine dining mood",
+     "negative": "watermark, subtitles, captions, text, cold fluorescent",
+     "prompt": "Subject: Chef in a white jacket, close-cropped grey hair, plating at a steel pass.\n[00:00-00:04] Close-up, high angle, static, shallow depth of field. Tweezers place a herb on a scallop. Warm candlelight. SFX: Ticket printer, low hum.\n[00:04-00:08] Medium close-up, eye level, dolly in, shallow depth of field. The chef wipes the rim and slides the plate away. Warm candlelight. SFX: Plate on steel.\nStyle: Live action, warm amber grade, soft candlelight and practicals, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make the plate black slate",
+     "negative": "watermark, subtitles, captions, text, white porcelain",
+     "prompt": "Subject: Chef in a white jacket, close-cropped grey hair, plating on black slate at a steel pass.\n[00:00-00:04] Close-up, high angle, static, shallow depth of field. Tweezers place a herb on a scallop on black slate, rim light picking out the edge. SFX: Ticket printer, extractor.\n[00:04-00:08] Medium close-up, eye level, dolly in, shallow depth of field. The chef wipes the slate and slides it to the pass. SFX: Slate on steel.\nStyle: Live action, cool clinical grade, hard overhead light with fill to keep detail on the black slate, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "add steam rising from the plate",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Chef in a white jacket, close-cropped grey hair, plating at a steel pass.\n[00:00-00:04] Close-up, high angle, static, shallow depth of field. Tweezers place a herb as steam curls off the scallop. Hard kitchen light. SFX: Ticket printer, extractor.\n[00:04-00:08] Medium close-up, eye level, dolly in, shallow depth of field. The chef slides the steaming plate to the pass. Hard kitchen light. SFX: Plate on steel.\nStyle: Live action, cool clinical grade, hard overhead light, backlight catching the steam, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "slow motion",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Chef in a white jacket, close-cropped grey hair, plating at a steel pass.\n[00:00-00:04] Close-up, high angle, static, shallow depth of field. The herb falls in slow motion onto the scallop. SFX: Low room tone.\n[00:04-00:08] Medium close-up, eye level, dolly in, shallow depth of field. The plate glides to the pass in slow motion. SFX: Slowed plate on steel.\nStyle: Live action, cool clinical grade, hard overhead light, 16:9, 120 fps slow motion.",
+     "expect": []
+    },
+    {
+     "change": "make it a bustling service with two cooks behind",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Chef in a white jacket plating at a steel pass, two cooks working the line behind.\n[00:00-00:04] Close-up, high angle, static, shallow depth of field. Tweezers place a herb on a scallop while, behind, one cook tosses a pan of flaming garlic, the second shouts an order back down the line, a waiter reaches in for a plate and the ticket printer spools out three more dockets across the pass. SFX: Printer, shouting, pans.\n[00:04-00:08] Medium close-up, eye level, dolly in, shallow depth of field. The chef slides the plate to the pass. SFX: Plate on steel, calls.\nStyle: Live action, cool clinical grade, hard overhead light, 16:9, 24 fps.",
+     "expect": [
+      "keep one idea per shot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "surfer",
+   "duration": 8,
+   "base": "Subject: Surfer in a black wetsuit, wet blond hair, white shortboard under one arm.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The surfer wades out through white water. Overcast morning. SFX: Breaking waves, wind.\n[00:03-00:06] Medium shot, eye level, handheld follow, shallow depth of field. The surfer ducks under an incoming wall of water. Overcast morning. SFX: Impact, rushing water.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The surfer paddles out past the break. Overcast morning. SFX: Paddling, gulls.\nStyle: Live action, cool desaturated grade, flat overcast light, 16:9, 24 fps.",
+   "variants": [
+    {
+     "change": "golden hour",
+     "negative": "watermark, subtitles, captions, text, grey sky",
+     "prompt": "Subject: Surfer in a black wetsuit, wet blond hair, white shortboard under one arm.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The surfer wades out through white water. Golden hour backlight. SFX: Breaking waves, wind.\n[00:03-00:06] Medium shot, eye level, handheld follow, shallow depth of field. The surfer ducks under a wall of water. Low golden sun. SFX: Impact, rushing water.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The surfer paddles out past the break. Golden hour glitter on the water. SFX: Paddling, gulls.\nStyle: Live action, warm grade, low golden sun, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make the board red",
+     "negative": "watermark, subtitles, captions, text, white board",
+     "prompt": "Subject: Surfer in a black wetsuit, wet blond hair, red shortboard under one arm.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The surfer carries the red board out through white water. Overcast morning. SFX: Waves, wind.\n[00:03-00:06] Medium shot, eye level, handheld follow, shallow depth of field. The surfer ducks under a wall of water, red board tucked in. SFX: Impact, rushing water.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The surfer paddles the red board past the break. SFX: Paddling, gulls.\nStyle: Live action, cool desaturated grade, flat overcast light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "in a storm",
+     "negative": "watermark, subtitles, captions, text, calm sea",
+     "prompt": "Subject: Surfer in a black wetsuit, wet blond hair, white shortboard under one arm.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The surfer fights out through storm-driven white water. SFX: Heavy surf, howling wind.\n[00:03-00:06] Medium shot, eye level, handheld follow, shallow depth of field. The surfer ducks under a storm wave. Spray torn off the crest. SFX: Impact, gale.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The surfer paddles out under black storm cloud. SFX: Paddling, thunder.\nStyle: Live action, cold high-contrast grade, flat storm light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "underwater point of view",
+     "negative": "watermark, subtitles, captions, text",
+     "prompt": "Subject: Surfer in a black wetsuit, wet blond hair, white shortboard.\n[00:00-00:03] Underwater wide shot, low angle, tracking alongside, deep depth of field. Legs kick through churning white water above. SFX: Muffled surf, bubbles.\n[00:03-00:06] Underwater medium shot, eye level, handheld follow, shallow depth of field. The board punches through the surface overhead. SFX: Rushing water.\n[00:06-00:08] Underwater wide shot, high angle, static, deep depth of field. The surfer paddles away, silhouetted against the surface. SFX: Bubbles, muffled gulls.\nStyle: Live action underwater, cool desaturated grade, caustics from above, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make it snow",
+     "negative": "no snow on the sand, don't show sunshine",
+     "prompt": "Subject: Surfer in a black wetsuit, wet blond hair, white shortboard under one arm.\n[00:00-00:03] Wide shot, low angle, tracking alongside, deep depth of field. The surfer wades out as snow falls on the water. SFX: Waves, wind.\n[00:03-00:06] Medium shot, eye level, handheld follow, shallow depth of field. Snow settles on the wetsuit as the surfer ducks under. SFX: Impact, water.\n[00:06-00:08] Wide shot, high angle, static, deep depth of field. The surfer paddles out through falling snow. SFX: Paddling, muffled gulls.\nStyle: Live action, cold desaturated grade, flat snow light, 16:9, 24 fps.",
+     "expect": [
+      "instructive words",
+      "does not exclude subtitles"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "market",
+   "duration": 8,
+   "base": "Subject: Vendor in his sixties, flat cap, canvas apron, behind a fruit stall.\n[00:00-00:03] Medium shot, eye level, static, shallow depth of field. The vendor stacks oranges into a pyramid. Morning market light. SFX: Market chatter, crates.\n[00:03-00:06] Close-up, high angle, dolly in, shallow depth of field. His hands turn a bruised orange aside. Morning market light. SFX: Fruit on wood.\n[00:06-00:08] Wide shot, eye level, pan right, deep depth of field. Shoppers pass the stall front. Morning market light. SFX: Footsteps, voices.\nStyle: Live action, warm documentary grade, soft morning light, 16:9, 24 fps.",
+   "variants": [
+    {
+     "change": "at night under bare bulbs",
+     "negative": "watermark, subtitles, captions, text, daylight",
+     "prompt": "Subject: Vendor in his sixties, flat cap, canvas apron, behind a fruit stall.\n[00:00-00:03] Medium shot, eye level, static, shallow depth of field. The vendor stacks oranges under bare bulbs at night. SFX: Market chatter, crates.\n[00:03-00:06] Close-up, high angle, dolly in, shallow depth of field. His hands turn a bruised orange aside in the bulb light. Night. SFX: Fruit on wood.\n[00:06-00:08] Wide shot, eye level, pan right, deep depth of field. Shoppers pass the stall in the dark. SFX: Footsteps, voices.\nStyle: Live action, warm high-contrast night grade, bare practical bulbs, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "replace the oranges with apples",
+     "negative": "watermark, subtitles, captions, text, oranges",
+     "prompt": "Subject: Vendor in his sixties, flat cap, canvas apron, behind a stall of red apples.\n[00:00-00:03] Medium shot, eye level, static, shallow depth of field. The vendor stacks red apples into a pyramid. Morning market light. SFX: Chatter, crates.\n[00:03-00:06] Close-up, high angle, dolly in, shallow depth of field. His hands turn a bruised apple aside. Morning light. SFX: Fruit on wood.\n[00:06-00:08] Wide shot, eye level, pan right, deep depth of field. Shoppers pass the stall front. Morning light. SFX: Footsteps, voices.\nStyle: Live action, warm documentary grade, soft morning light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "heavy rain on the awning",
+     "negative": "watermark, subtitles, captions, text, dry street",
+     "prompt": "Subject: Vendor in his sixties, flat cap, wet canvas apron, behind a fruit stall under a dripping awning.\n[00:00-00:03] Medium shot, eye level, static, shallow depth of field. The vendor stacks oranges as rain hammers the awning. SFX: Rain on canvas, chatter.\n[00:03-00:06] Close-up, high angle, dolly in, shallow depth of field. Rain drips past his hands onto the fruit. SFX: Dripping water.\n[00:06-00:08] Wide shot, eye level, pan right, deep depth of field. Shoppers hurry past in the downpour. SFX: Rain, footsteps.\nStyle: Live action, cool documentary grade, flat rain light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make him younger, in his twenties",
+     "negative": "watermark, subtitles, captions, text, grey hair",
+     "prompt": "Subject: Vendor in his twenties, flat cap over dark hair, canvas apron, behind a fruit stall.\n[00:00-00:03] Medium shot, eye level, static, shallow depth of field. The young vendor stacks oranges into a pyramid. Morning market light. SFX: Chatter, crates.\n[00:03-00:06] Close-up, high angle, dolly in, shallow depth of field. His hands turn a bruised orange aside. Morning light. SFX: Fruit on wood.\n[00:06-00:08] Wide shot, eye level, pan right, deep depth of field. Shoppers pass the stall front. Morning light. SFX: Footsteps, voices.\nStyle: Live action, warm documentary grade, soft morning light, 16:9, 24 fps.",
+     "expect": []
+    },
+    {
+     "change": "make the whole scene monochrome",
+     "negative": "watermark, subtitles, captions, text, colour",
+     "prompt": "Subject: Vendor in his sixties, flat cap, canvas apron, behind a fruit stall. The market runs on behind him with porters wheeling crates, a butcher hosing the kerb, two shoppers arguing over change, pigeons on the awning and a delivery van reversing into the alley while the vendor keeps stacking, wiping his hands, greeting regulars and calling prices across the aisle in a continuous unbroken take.\n[00:00-00:03] Medium shot, eye level, static, shallow depth of field. The vendor stacks oranges. Monochrome morning light. SFX: Chatter, crates.\n[00:03-00:06] Close-up, high angle, dolly in, shallow depth of field. His hands turn a bruised orange aside. Monochrome light. SFX: Fruit on wood.\n[00:06-00:08] Wide shot, eye level, pan right, deep depth of field. Shoppers pass the stall. Monochrome light. SFX: Footsteps, voices.\nStyle: Black and white documentary, high contrast, visible grain, soft morning light, 16:9, 24 fps.",
+     "expect": [
+      "the Subject line runs"
+     ]
+    }
+   ]
+  }
+ ]
+}

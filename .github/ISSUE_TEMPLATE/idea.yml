@@ -1,0 +1,11 @@
+name: Idea or model request
+description: A feature, or a model you want supported.
+labels: [idea]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: What you want to do that you cannot today.
+    validations:
+      required: true

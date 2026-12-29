@@ -1,0 +1,119 @@
+/* Controls. One file for every interactive component, so a change to the look of
+   buttons or menus happens here and nowhere else. */
+
+/* ------------------------------------------------------------------ button */
+.ui-btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px;
+  border-radius: 7px; border: 1px solid var(--line-2); background: var(--panel);
+  color: var(--t1); font: 500 12px/1 var(--ui); cursor: pointer; white-space: nowrap;
+  transition: background .12s, border-color .12s, opacity .12s;
+}
+.ui-btn:hover:not(:disabled) { border-color: rgba(255, 255, 255, .26); background: var(--raised); }
+.ui-btn:active:not(:disabled) { transform: translateY(1px); }
+.ui-btn:disabled { opacity: .4; cursor: not-allowed; }
+.ui-btn.primary {
+  background: var(--green); border-color: var(--green); color: var(--on-green); font-weight: 600; height: 38px; padding: 0 16px;
+}
+.ui-btn.primary:hover:not(:disabled) { background: #5be6a9; }
+.ui-btn.quiet { border-color: transparent; background: transparent; color: var(--t3); }
+.ui-btn.quiet:hover:not(:disabled) { color: var(--t0); background: rgba(255, 255, 255, .06); }
+.ui-btn.small { height: 24px; padding: 0 9px; font-size: 11px; border-radius: 6px; }
+.ui-btn.accent { border-color: rgba(61, 220, 151, .45); color: var(--green); background: rgba(61, 220, 151, .1); }
+.ui-cost { font-size: 11px; opacity: .55; }
+.ui-btn.primary .ui-cost { color: rgba(6, 20, 13, .62); opacity: 1; }
+.ui-badge { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+/* ------------------------------------------------------------------ select */
+.ui-select { position: relative; display: inline-flex; }
+.ui-select-trigger {
+  display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px;
+  border: 1px solid var(--line-2); border-radius: 7px; background: var(--panel);
+  color: var(--t1); font: 400 12px/1 var(--ui); cursor: pointer; white-space: nowrap;
+}
+.ui-select-trigger:hover:not(:disabled) { border-color: rgba(255, 255, 255, .26); }
+.ui-select.open .ui-select-trigger { border-color: var(--green); }
+.ui-select-trigger:disabled { opacity: .4; cursor: not-allowed; }
+.ui-select.empty .ui-select-label { color: var(--t4); }
+.ui-select-label { overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
+.ui-caret { width: 0; height: 0; margin-left: 2px; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--t3); }
+
+.ui-menu {
+  position: absolute; top: calc(100% + 5px); left: 0; z-index: 40; display: none;
+  min-width: 100%; max-height: 320px; overflow-y: auto; padding: 4px;
+  background: var(--panel); border: 1px solid var(--line-2); border-radius: 9px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+}
+.ui-select.open .ui-menu { display: block; }
+.ui-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%;
+  padding: 7px 9px; border: 0; border-radius: 6px; background: none; cursor: pointer;
+  color: var(--t2); font: 400 12px/1.3 var(--ui); text-align: left; white-space: nowrap;
+}
+.ui-item:hover:not(.disabled) { background: rgba(255, 255, 255, .07); color: var(--t0); }
+.ui-item.on { color: var(--green); }
+.ui-item.on::after { content: "✓"; font-size: 11px; }
+.ui-item.disabled { opacity: .35; cursor: not-allowed; }
+.ui-hint { color: var(--t5); font-size: 11px; }
+
+/* --------------------------------------------------------------- segmented */
+.ui-seg { display: inline-flex; padding: 2px; background: rgba(255, 255, 255, .05); border-radius: 8px; }
+.ui-seg-btn {
+  border: 0; background: none; color: var(--t3); padding: 5px 11px; border-radius: 6px;
+  font: 400 11.5px/1 var(--ui); cursor: pointer; white-space: nowrap;
+}
+.ui-seg-btn:hover:not(:disabled) { color: var(--t0); }
+.ui-seg-btn.on { background: var(--raised); color: var(--t0); font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.ui-seg-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ---------------------------------------------------------------- switches */
+.ui-check { display: inline-flex; align-items: center; gap: 8px; color: var(--t3); font-size: 12px; cursor: pointer; user-select: none; }
+.ui-check input { position: absolute; opacity: 0; pointer-events: none; }
+.ui-check .track {
+  width: 28px; height: 16px; border-radius: 999px; background: rgba(255, 255, 255, .12);
+  position: relative; transition: background .15s; flex: none;
+}
+.ui-check .track::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--t2); transition: transform .15s, background .15s;
+}
+.ui-check input:checked + .track { background: rgba(61, 220, 151, .45); }
+.ui-check input:checked + .track::after { transform: translateX(12px); background: var(--green); }
+.ui-check input:disabled + .track { opacity: .4; }
+.ui-check input:disabled ~ span { opacity: .4; }
+
+/* ------------------------------------------------------------------ slider */
+input[type=range].ui-range {
+  -webkit-appearance: none; appearance: none; height: 4px; border-radius: 2px;
+  background: rgba(255, 255, 255, .14); outline: none; cursor: pointer;
+}
+input[type=range].ui-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--green); border: 2px solid var(--card); cursor: grab;
+}
+input[type=range].ui-range::-webkit-slider-thumb:active { cursor: grabbing; }
+
+/* ------------------------------------------------------------------- input */
+.ui-input {
+  height: 30px; padding: 0 10px; background: var(--deep); color: var(--t0);
+  border: 1px solid var(--line-2); border-radius: 7px; font: 400 12.5px/1 var(--ui);
+}
+.ui-input:focus { outline: none; border-color: rgba(255, 255, 255, .3); }
+.ui-input::placeholder { color: var(--t5); }
+.ui-input.big { height: 38px; padding: 0 12px; font-size: 13px; }
+
+/* ---------------------------------------------------------------- settings */
+.dlg-head { display: flex; align-items: center; gap: 10px; padding: 2px 2px 10px; }
+.dlg-head h2 { margin: 0; font: 600 14px/1 var(--ui); color: var(--t0); }
+.dlg-note { margin: 0 2px 14px; font-size: 11.5px; line-height: 1.5; color: var(--t4); }
+.key-row { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.key-name { display: flex; align-items: center; gap: 10px; font: 500 12.5px/1 var(--ui); color: var(--t1); }
+.key-use { margin-top: 4px; font-size: 11px; color: var(--t5); }
+.key-state { font-size: 11px; color: var(--t4); }
+.key-state.ok { display: flex; align-items: center; gap: 6px; color: var(--green); }
+.key-state .src { color: var(--t5); }
+.key-form { display: flex; gap: 6px; }
+.key-form .ui-input { flex: 1; }
+.key-foot { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+.key-link { color: var(--t4); font-size: 11px; text-decoration: none; border-bottom: 1px solid var(--line-2); }
+.key-link:hover { color: var(--green); }
+.key-note { margin: 14px 2px 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11px; line-height: 1.5; color: var(--t5); }
