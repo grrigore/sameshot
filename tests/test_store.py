@@ -1,3 +1,5 @@
+import threading
+
 import pytest
 
 from sameshot import store
@@ -34,3 +36,17 @@ def test_orphans_go_to_the_first_owner():
     (orphan / "project.json").write_text('{"id": "old-clip", "name": "old"}', encoding="utf-8")
     assert store.adopt_orphans("u_ana") == ["old-clip"]
     assert store.load("u_ana", "old-clip")["owner"] == "u_ana"
+
+
+def test_reading_while_another_job_saves_never_sees_half_a_file():
+    """A batch saves and reads the same project from several threads. A reader that caught the
+    file mid-write lost that result its score."""
+    project = store.create("u_1", "beach.png")
+    project["analysis"] = {"notes": "x" * 2_000_000}      # big enough for the write to take a moment
+    store.save(project)
+    writer = threading.Thread(target=lambda: [store.save(project) for _ in range(40)])
+    writer.start()
+    while writer.is_alive():
+        assert store.load("u_1", project["id"])["id"] == project["id"]
+    writer.join()
+    assert [p.name for p in store.project_dir("u_1", project["id"]).glob("project*")] == ["project.json"]

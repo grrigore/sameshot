@@ -6,6 +6,7 @@ whose it is - the isolation a hosted deployment needs, enforced by the file layo
 """
 import hashlib
 import json
+import os
 import re
 import shutil
 import threading
@@ -123,7 +124,10 @@ def save(project: Dict[str, Any]) -> Dict[str, Any]:
     with _LOCK:
         path = _path(project["owner"], project["id"])
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(project, ensure_ascii=False, indent=2), encoding="utf-8")
+        # Written aside and swapped in: loads take no lock, and must never see half a file.
+        fresh = path.with_name("project.json.{0}.tmp".format(uuid.uuid4().hex[:8]))
+        fresh.write_text(json.dumps(project, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(str(fresh), str(path))
     return project
 
 
